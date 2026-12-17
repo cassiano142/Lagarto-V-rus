@@ -658,7 +658,13 @@ function brain(dt,d){const mp=Mo.position,pp=P.position,vis=los(mp,pp);let sp=2.
  else if(mon.st==='invest'){sp=3.4;const[tx,tz]=mon.tg;if(Math.hypot(mp.x-tx,mp.z-tz)>2)walk(tx,tz,sp,dt);else{mon.tm-=dt;if(mon.tm<=0)mon.st='patrol'}}
  else{const w=wps[mon.wp%wps.length],wxx=wx(w[0]),wzz=wz(w[1]);if(Math.hypot(mp.x-wxx,mp.z-wzz)<1.6)mon.wp++;else walk(wxx,wzz,sp,dt)}
  if(d<1.9&&!hid)caught();if(hid&&d<2&&uvOn&&lamp)caught()}
-let cgl=0;function caught(){if(cgl||endg)return;cgl=1;tone('sawtooth',90,30,.9,.4);nz(.7,200,.4);$('fade').style.opacity=1;
+// jumpscare do PF-505
+const jsv=document.createElement('div');jsv.style.cssText='position:fixed;inset:0;z-index:9;display:none;pointer-events:none;background:#000;align-items:center;justify-content:center;overflow:hidden';
+jsv.innerHTML='<svg viewBox="0 0 200 200" style="width:max(100vw,100vh);height:max(100vw,100vh);flex:none"><defs><filter id="jg"><feGaussianBlur stdDeviation="3"/></filter><radialGradient id="jb"><stop offset="0" stop-color="#3a1458"/><stop offset="1" stop-color="#07020c"/></radialGradient></defs><ellipse cx="100" cy="100" rx="78" ry="92" fill="url(#jb)" stroke="#7a1fff" stroke-width="2"/><g filter="url(#jg)"><ellipse cx="68" cy="78" rx="19" ry="11" fill="#d070ff"/><ellipse cx="132" cy="78" rx="19" ry="11" fill="#d070ff"/></g><ellipse cx="68" cy="78" rx="15" ry="8" fill="#f0c8ff"/><ellipse cx="132" cy="78" rx="15" ry="8" fill="#f0c8ff"/><ellipse cx="68" cy="78" rx="3" ry="8" fill="#000"/><ellipse cx="132" cy="78" rx="3" ry="8" fill="#000"/><path d="M38 128 Q100 175 162 128 Q100 205 38 128Z" fill="#000"/><path d="M42 130 Q100 195 158 130 Q100 150 42 130Z" fill="#12000a"/><g fill="#e8e0f0"><path d="M50 133l6 22 6-18zM66 140l6 28 6-24zM84 146l6 30 6-27zM102 148l6 30 6-30zM120 146l6 27 6-30zM138 140l6 24 6-28z"/></g></svg>';
+document.body.appendChild(jsv);
+const jss=document.createElement('style');jss.textContent='@keyframes jsc{0%{transform:scale(.4)}25%{transform:scale(1.05) translate(-8px,5px)}45%{transform:scale(1.2) translate(10px,-6px)}70%{transform:scale(1.35) translate(-10px,7px)}100%{transform:scale(1.5) translate(7px,-5px)}}';document.head.appendChild(jss);
+const jump=()=>{const sv=jsv.firstChild;jsv.style.display='flex';sv.style.animation='none';void jsv.offsetWidth;sv.style.animation='jsc .8s ease-out forwards';let n=0;const iv=setInterval(()=>{jsv.style.background=n++%2?'#000':'#4a0010'},90);roar();tone('sawtooth',1800,200,.6,.35);setTimeout(()=>{clearInterval(iv);jsv.style.display='none'},800)};
+let cgl=0;function caught(){if(cgl||endg)return;cgl=1;jump();tone('sawtooth',90,30,.9,.4);nz(.7,200,.4);$('fade').style.opacity=1;
  setTimeout(()=>{hid=null;hv.style.display='none';P.position.set(wx(ck[0]),0,wz(ck[1]));cy=0;cp=0;mon.st='patrol';mon.tm=0;Mo.position.set(alarm?wx(3):wx(19),0,wz(3));$('fade').style.opacity=0;cgl=0;say([['Lagarto','O PF-505 me pegou... preciso ser mais cuidadoso.']])},900)}
 // interface
 const el=(css)=>{const d=document.createElement('div');d.style.cssText=css;document.body.appendChild(d);return d};
@@ -699,7 +705,7 @@ const acts=()=>{if(hid)return[{p:hid.p,r:99,t:'[E] Sair do esconderijo',f:leave}
  if(!door&&stage>=1)a.push({p:DP,r:5.5,t:stage>=2?'[E] Digitar a senha do portão':'[E] Portão trancado',f:()=>stage>=2?openKP():say([['Lagarto','Trancado. Preciso de uma senha... talvez no computador da Sala de Monitoramento.']])});
  if(door)PN.forEach((q,i)=>{if(!q.ok)a.push({p:q.p,r:3,t:fuses>0?'[E] Instalar fusível no quadro':'[E] Quadro sem fusível',f:()=>fuses>0?openMG(i):say([['Lagarto','Falta um fusível aqui. Procure com a luz UV.']])})});
  if(PN.every(q=>q.ok)&&!alarm)a.push({p:LP,r:3.4,t:'[E] Puxar a alavanca geral',f:pull});
- if(alarm&&!endg)a.push({p:EP,r:3.5,t:'[E] Fechar as grades e subir',f:()=>P.position.x>wx(21.6)?lift():0});
+ if(alarm&&!endg)a.push({p:EP,r:3.5,t:'[E] Fechar as grades e subir',f:()=>P.position.x>wx(21.2)?lift():say([['Lagarto','Preciso entrar no elevador de carga, no fim do corredor!']])});
  HS.forEach(s=>a.push({p:s.p,r:3,t:'[E] Esconder-se',f:()=>hide(s)}));return a};
 let cur=null;
 addEventListener('keydown',e=>{if(!on||e.repeat)return;
@@ -722,7 +728,7 @@ function upd(dt){tt+=dt;const t=tt,pp=P.position;fp=true;P.visible=false;hp=100;
  if(endg===1){cyy+=(rd()-.5)*(et>1.5?.12:.02);cx+=(rd()-.5)*.05}
  cam.position.set(cx,cyy,cz);cam.lookAt(cx-Math.sin(cy)*Math.cos(cp),cyy-Math.sin(cp),cz-Math.cos(cy)*Math.cos(cp));
  // portão
- if(door&&dr.position.y<6)dr.position.y+=dt*3;
+ if(door){if(dr.position.y<6)dr.position.y+=dt*3;if(dr.position.y>3.9){const gi=col.indexOf(dc);if(gi>=0)col.splice(gi,1)}}
  // luzes
  L.forEach((l,i)=>l.intensity=(Math.sin(t*(9+i*5))>.9?.05:.5)*(i===2&&alarm?3:1));rl.position.set(pp.x,3,pp.z);rl.intensity=alarm&&endg<2?(Math.sin(t*10)>0?2.4:.3):0;
  if(alg){alg.gain.value=alarm&&endg<2?.035:0;alo.frequency.value=Math.floor(t*2.5)%2?900:600}
