@@ -1,0 +1,30 @@
+{
+ "name": "LagartoVírus",
+ "short_name": "LagartoVírus",
+ "description": "Jogo 3D de terror e mundo aberto em Lagarto City",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#0b0a14",
+ "theme_color": "#0b0a14",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "icone-purpu-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-purpu-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-purpu-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
