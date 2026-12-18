@@ -52,6 +52,20 @@ button{font-size:20px;padding:12px 30px;border:0;border-radius:8px;background:va
 <div class="h" id="fade"></div>
 <div class="h" id="vig"></div><div class="ov" id="start"><h1 class="lg">LAGARTO<br>VÍRUS</h1><div id="mn"><div class="mi" data-p="jg">JOGAR</div><div class="mi" data-p="cap">CAPÍTULOS</div><div class="mi" id="bset">CONFIGURAÇÕES</div><div class="mi" data-p="cre">CRÉDITOS</div></div><div class="pn" id="sub" hidden><div id="jg"><div class="mi" id="bcon">▸ CONTINUAR</div><div class="mi" id="bnew">▸ NOVO JOGO</div></div><div id="cap" hidden><div class="card" id="go"><i>CAPÍTULO 1</i><h3>O CHAMADO</h3><small>Disponível</small></div><div class="card lock"><i>CAPÍTULO 2</i><h3>???</h3><small>🔒 Em breve</small></div><div class="card lock" id="c3"><i>CAPÍTULO 3</i><h3>???</h3><small>🔒 Em breve</small></div><div class="card lock"><i>CAPÍTULO 4</i><h3>???</h3><small>🔒 Em breve</small></div><div class="card lock"><i>CAPÍTULO 5</i><h3>???</h3><small>🔒 Em breve</small></div><div class="card lock"><i>CAPÍTULO 6</i><h3>???</h3><small>🔒 Em breve</small></div><div class="card lock"><i>CAPÍTULO 7</i><h3>???</h3><small>🔒 Em breve</small></div><div class="card lock"><i>CAPÍTULO 8</i><h3>???</h3><small>🔒 Em breve</small></div></div><div id="cre" hidden>Jogo de terror feito com Three.js.<br>Personagens: Lagarto, Astrom e PF-505.</div></div></div><div class="ov" id="set"><h2>CONFIGURAÇÕES</h2><div id="stb"></div><div id="sp"></div><button id="sback">VOLTAR</button></div>
 <div class="ov" id="end"><h1>FIM DO CAPÍTULO 1</h1><p id="et">O PF-505 arrastou Lagarto para o subsolo do laboratório...<br>Continua no Capítulo 2.</p><button id="cont">Continuar explorando</button></div>
+<script>
+// ===== SLOTS DE SALVAMENTO (3 slots) =====
+// Cada slot guarda seu próprio progresso (Cap. 1, 2 e 3) sem mexer no resto do jogo.
+(()=>{const P=Storage.prototype,G=P.getItem,S=P.setItem,R=P.removeItem,K=['lv_save','lv_c2','lv_c3','lv_c3inv'];
+const raw=k=>{try{return G.call(localStorage,k)}catch(e){return null}};
+const cur=()=>{const v=+raw('lv_slot');return v>=1&&v<=3?v:1};
+const map=(o,k)=>o===localStorage&&K.indexOf(k)>=0?'lv_s'+cur()+'_'+k:k;
+P.getItem=function(k){return G.call(this,map(this,k))};
+P.setItem=function(k,v){return S.call(this,map(this,k),v)};
+P.removeItem=function(k){return R.call(this,map(this,k))};
+try{if(!raw('lv_mig')){if(K.some(k=>raw(k)!==null)){K.forEach(k=>{const v=raw(k);if(v!==null){S.call(localStorage,'lv_s1_'+k,v);R.call(localStorage,k)}})}S.call(localStorage,'lv_mig','1')}}catch(e){}
+window.LVS={cur,get:(n,k)=>raw('lv_s'+n+'_'+k),set:n=>{try{S.call(localStorage,'lv_slot',n)}catch(e){}},clear:n=>{try{K.forEach(k=>R.call(localStorage,'lv_s'+n+'_'+k))}catch(e){}}};
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),PI=Math.PI,rnd=Math.random;const GZ=160,HZ=420;
@@ -795,6 +809,80 @@ const PU=[],RB=[],FL=[],G3=[],PLT=[],DOOR={x:W(65),z:-70},CAR0={x:W(50),z:-92},M
 const uvG=new THREE.Group();uvG.visible=false;S.add(uvG);
 const pk=(x,z,k,c)=>{const m=hx(.8,.8,.8,c,x,1.1,z,c);m.rotation.y=.6;const b=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,16,10,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.22,depthWrite:false}));b.position.set(W(x),8,z);b.userData.hd=1;S.add(b);PU.push({x:W(x),z,k,c,m,b,got:0})};
 const killLights=()=>S.traverse(o=>{if((o.isPointLight||o.isSpotLight)&&o!==fl&&!o.userData.c3)o.visible=false});
+// ---------- lojas e oficina melhoradas
+const cyl=(r,h,c,x,y,z,e,ax)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),M(c,e||0));o.position.set(W(x),y,z);if(ax==='z')o.rotation.x=PI/2;o.userData.hd=1;S.add(o);return o};
+const cone=(x,z)=>{hx(.7,.06,.7,0x222228,x,.1,z);const o=new THREE.Mesh(new THREE.CylinderGeometry(.04,.28,.75,10),M(0xff6a1a,0x4a1c00));o.position.set(W(x),.5,z);o.userData.hd=1;S.add(o)};
+const sign=(t,x,y,z,w,h,bg,fg,ry)=>{const c=document.createElement('canvas');c.width=512;c.height=Math.max(48,Math.round(512*h/w));const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.strokeStyle=fg;g.lineWidth=6;g.strokeRect(8,8,c.width-16,c.height-16);let fs=c.height*.58;g.textAlign='center';g.textBaseline='middle';do{g.font='bold '+fs+'px sans-serif';fs-=2}while(g.measureText(t).width>c.width-56&&fs>10);g.fillStyle=fg;g.fillText(t,c.width/2,c.height/2+2);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(W(x),y,z);m.rotation.y=ry||0;m.userData.hd=1;S.add(m);return m};
+const PAL=[0xd8352f,0xf2a030,0x3a8ad8,0x4cae4c,0xe8d44a,0xb04ad0],PALF=[0xffffff,0x3aa8d8,0x4cc88a,0xf2c230,0xe86a6a];
+const gond=(gx,gz,len)=>{hx(len,.3,1,0x55555e,gx,.15,gz);[.55,1.15,1.75].forEach((y,j)=>{hx(len,.08,.9,0xcfd2d6,gx,y,gz);for(let i=0;i<Math.floor(len/1.1);i++)hx(.9,.38+((i+j)%2)*.12,.6,PAL[(i*2+j)%6],gx-len/2+.6+i*1.1,y+.25,gz+(j%2?.05:-.05))});hx(.1,2.1,1,0x55555e,gx-len/2,1.05,gz);hx(.1,2.1,1,0x55555e,gx+len/2,1.05,gz);hx(len+.1,.1,1,0x55555e,gx,2.15,gz);hw(gx,gz,len+.2,1)};
+function shop(x,z,n,k){
+const C={m:{w:0xe6dcc2,t:0x2f7a3a,a:[0xd8352f,0xf5efe0],f:0xa8a69c,bg:'#14502a',fg:'#ffe27a'},f:{w:0xe4eae8,t:0x1f9a62,a:[0x1f9a62,0xf5f7f5],f:0xd4dcd8,bg:'#ffffff',fg:'#16854f'},l:{w:0x8a3a2c,t:0xf2c230,a:[0xf2c230,0xb02a22],f:0x4a3028,bg:'#8f1f1a',fg:'#ffe9a0'}}[k],HH=4.4,fz=z+5,wc=C.w,tc=C.t;
+// piso, paredes e rodapé
+hx(15.6,.1,9.8,C.f,x,.05,z);hx(16,HH,.4,wc,x,HH/2,z-5);hx(.4,HH,10,wc,x-8,HH/2,z);hx(.4,HH,10,wc,x+8,HH/2,z);hw(x,z-5,16,.4);hw(x-8,z,.4,10);hw(x+8,z,.4,10);
+hx(16.4,.5,.2,tc,x,.25,z-5.2);hx(.2,.5,10.4,tc,x-8.2,.25,z);hx(.2,.5,10.4,tc,x+8.2,.25,z);
+// fachada: duas vitrines e porta de 5m no centro
+[-1,1].forEach(s=>{const cx=x+s*5.25;hx(5.5,1,.4,wc,cx,.5,fz);hx(5.5,.9,.4,wc,cx,HH-.45,fz);hx(5.5,2.5,.1,0x1c3a4a,cx,2.25,fz,0x0d2a3a);[-1.8,0,1.8].forEach(m=>hx(.12,2.5,.2,tc,cx+m,2.25,fz+.03));hx(5.5,.12,.2,tc,cx,1.05,fz+.03);hx(5.5,.12,.2,tc,cx,3.45,fz+.03);hw(cx,fz,5.5,.4)});
+hx(5.2,.9,.4,wc,x,HH-.45,fz);[-1,1].forEach(s=>hx(.3,3.5,.5,tc,x+s*2.6,1.75,fz));hx(3.4,.03,1.4,0x2a2a30,x,.115,fz+.4);
+// telhado, placa e toldo listrado
+hx(17,.4,11,0x2a2622,x,HH+.2,z);hx(14.4,1.8,.4,0x15151a,x,5.7,fz+.15);sign(n,x,5.7,fz+.37,13.6,1.5,C.bg,C.fg,0);
+for(let i=0;i<8;i++){const a=hx(1.8,.1,2.2,C.a[i%2],x-6.3+i*1.8,3.85,fz+1);a.rotation.x=.3}
+[-4.5,0,4.5].forEach(u=>[-2,2.5].forEach(v=>hx(2.6,.06,.6,0xffffff,x+u,HH-.04,z+v,0xfff4d0)));
+pk(x-4,z+1,'m',0x33ff77);pk(x+4,z+1,'m',0x33ff77);
+if(k==='m'){
+[-5.3,0,5.3].forEach((u,i)=>{const fx=x+u;hx(4.4,2.6,.9,0xdfe6ea,fx,1.3,z-4.3);hx(4,2.1,.1,0x7fe0ff,fx,1.3,z-3.82,0x1a6a80);[.55,1.15,1.75].forEach((y,j)=>{hx(3.8,.05,.1,0xffffff,fx,y,z-3.76);for(let q=0;q<4;q++)hx(.8,.3,.08,PAL[(i+j+q)%6],fx-1.4+q*.93,y+.2,z-3.76)});hw(fx,z-4.3,4.4,.9)});
+gond(x-4.1,z-1.4,4.8);gond(x+4.1,z-1.4,4.8);
+hx(3.4,1.1,1.1,0xe8e8ec,x+5.8,.55,z+3);hx(3.5,.08,1.2,0x2a2a30,x+5.8,1.14,z+3);hx(.7,.5,.5,0x1a1a20,x+6.7,1.4,z+3);hx(.5,.3,.05,0x33ff99,x+6.7,1.55,z+2.72,0x1a8a55);hw(x+5.8,z+3,3.5,1.2);
+hx(1,.9,4,0x7a5a3a,x-7.1,.45,z+1.8);[0xd8352f,0xf2a030,0x7ac03a,0xe8d44a].forEach((c,q)=>hx(.8,.12,.9,c,x-7.1,.96,z+.1+q*1));hw(x-7.1,z+1.8,1,4);
+[[-5.4,4],[-4.2,4]].forEach(([u,v])=>{const cx=x+u,cz=z+v;hx(1,.08,.7,0x999aa2,cx,.45,cz);[-.35,.35].forEach(d=>hx(1,.55,.05,0x999aa2,cx,.78,cz+d));[-.5,.5].forEach(d=>hx(.05,.55,.7,0x999aa2,cx+d,.78,cz));hx(1.05,.06,.06,0xd8352f,cx,1.1,cz+.38);hw(cx,cz,1.05,.75)});
+}else if(k==='f'){
+hx(14,2.7,.5,0xcfd8d4,x,1.35,z-4.55);[.7,1.45,2.2].forEach((y,j)=>{for(let q=0;q<8;q++)hx(1.5,.42,.15,PALF[(q+j)%5],x-6.1+q*1.74,y,z-4.2)});hw(x,z-4.55,14,.5);
+hx(7,1.1,1.1,0xf4f6f4,x,.55,z-1.8);hx(7.1,.08,1.2,0x9fe8d0,x,1.14,z-1.8,0x0a4a38);hx(.7,.5,.5,0x20202a,x+2,1.4,z-1.8);hx(.5,.3,.05,0x33ff99,x+2,1.55,z-1.52,0x1a8a55);hw(x,z-1.8,7,1.1);
+[-1,1].forEach(s=>{hx(.8,2.2,5,0xcfd8d4,x+s*7.3,1.1,z+1.3);[.6,1.2,1.8].forEach((y,j)=>{for(let q=0;q<4;q++)hx(.15,.4,1.1,PALF[(q+j+(s>0?2:0))%5],x+s*6.85,y,z-.6+q*1.25)});hw(x+s*7.3,z+1.3,.8,5);hx(1.8,.6,.35,0x20d070,x+s*6,7.55,fz+.15,0x20d070);hx(.6,1.8,.35,0x20d070,x+s*6,7.55,fz+.15,0x20d070)});
+hx(3,.4,.7,0x2f7a6a,x+4.9,.4,z+4.2);hx(3,.7,.12,0x2f7a6a,x+4.9,.85,z+4.55);hw(x+4.9,z+4.3,3,.8);
+hx(2.6,.02,.8,0x1f9a62,x,.125,z+2.6,0x0a4a2a);hx(.8,.02,2.6,0x1f9a62,x,.125,z+2.6,0x0a4a2a);
+}else{
+hx(14,2.4,.5,0x3a3a40,x,1.2,z-4.55);hx(9,.5,.8,0x777782,x+2,2.7,z-4.2);hx(6,1.3,.1,0x15151a,x+2,3.55,z-4.28);[3.15,3.55,3.95].forEach(y=>hx(4.6,.12,.05,0xffd23f,x+2,y,z-4.2,0x806000));hw(x,z-4.55,14,.5);
+hx(10,1.1,1.2,0x6a3a2a,x+2,.55,z-3);hx(10.2,.1,1.3,0xd8d0c0,x+2,1.15,z-3);hw(x+2,z-3,10.2,1.3);
+[-1.8,.1,2,3.9,5.8].forEach(u=>{cyl(.28,.12,0xb02a22,x+u,.62,z-1.6);cyl(.06,.56,0x999aa2,x+u,.28,z-1.6)});
+[-6,6].forEach(u=>{const tx=x+u,tz=z+.2;hx(1.5,.1,1.5,0xd8d0c0,tx,.95,tz);hx(.15,.9,.15,0x555560,tx,.45,tz);[-1,1].forEach(d=>{hx(1.5,.5,.45,0xb02a22,tx,.3,tz+d*1.1);hx(1.5,.7,.1,0xb02a22,tx,.8,tz+d*1.35)});hw(tx,tz,1.6,3)});
+hx(1,1.6,.7,0xb02a22,x+7,.8,z+3.2,0x300808);hx(.05,.8,.6,0xffd23f,x+6.65,1.2,z+3.2,0x806000);hw(x+7,z+3.2,1,.7);
+}}
+function garage(){
+// piso, faixas e manchas
+hx(23,.03,15,0x34343c,-35,.115,170);for(let i=0;i<5;i++)hx(2.2,.02,.2,0xd8b020,-43+i*4,.14,170);hx(2.4,.01,1.6,0x16161a,-36,.135,167.5);hx(1.8,.01,1.3,0x16161a,-29,.135,173.5);
+for(let i=0;i<15;i++)hx(.9,.02,1,i%2?0x16161a:0xd8b020,-22.7,.14,163+i);
+// paredes: rodapé escuro, faixa laranja, vigas e luminárias
+hx(.2,1.3,15.4,0x25252d,-46.6,.65,170);hx(23.4,1.3,.2,0x25252d,-35,.65,162.4);hx(23.4,1.3,.2,0x25252d,-35,.65,177.6);
+hx(.15,.2,15.4,0xff9a1a,-46.65,3.1,170,0x6a3a00);hx(23.4,.2,.15,0xff9a1a,-35,3.1,162.35,0x6a3a00);hx(23.4,.2,.15,0xff9a1a,-35,3.1,177.65,0x6a3a00);
+// estrutura original
+hx(.6,4.4,16,0x3a3a46,-47,2.2,170);hx(24,4.4,.6,0x3a3a46,-35,2.2,162);hx(24,4.4,.6,0x3a3a46,-35,2.2,178);hx(25,.4,17,0x24242c,-35,4.5,170);hw(-47,170,.6,16);hw(-35,162,24,.6);hw(-35,178,24,.6);
+[-44,-38,-32,-26].forEach(xx=>hx(.5,.4,15.6,0x1c1c22,xx,4.1,170));hx(10,.2,.3,0xffffff,-35,4.2,170,0xffffff);
+[[-41,166],[-41,174],[-30,166],[-30,174]].forEach(([xx,zz])=>hx(3.4,.1,.7,0xffffff,xx,3.85,zz,0xfff3d0));
+// computador (mesma posição de antes)
+hx(3,1,1.2,0x2a2a30,-44,.5,166);hx(3.2,.1,1.4,0x3a3a44,-44,1.05,166);hx(1.2,.8,.05,0x0a2a1a,-44,1.7,165.5,0x33ff99);hx(.15,.4,.15,0x222228,-44,1.3,165.6);hx(1.1,.7,.05,0x0a1a2a,-45.4,1.65,165.55,0x2288ff);hx(.9,.05,.3,0x15151a,-44,1.13,166.3);hx(.5,1,.9,0x1a1a20,-42.3,.5,166);hx(.08,.08,.08,0x33ff99,-42.04,.9,166.3,0x33ff99);
+hx(.9,.12,.9,0x222a35,-44,.55,167.6);hx(.9,.8,.12,0x222a35,-44,1,168.1);cyl(.07,.5,0x555560,-44,.28,167.6);hw(-44,166,3.2,1.4);
+// bancada de melhorias (mesma posição de antes)
+hx(3.2,1,1.2,0x5a4a30,-44,.5,173);hx(3.4,.1,1.4,0x7a6a4a,-44,1.05,173);hx(.3,.3,.3,0xffa030,-44,1.25,173,0xffa030);hx(.35,.35,.35,0x33343c,-45.2,1.3,173.3);hx(1.6,.1,.5,0xffffff,-44,3.5,173,0xfff0c0);hw(-44,173,3.4,1.4);
+hx(.1,1.6,3.4,0x2d2f38,-46.65,2.2,173);for(let i=0;i<6;i++)hx(.08,.7,.14,[0xb0b4c0,0xd8352f,0xf2a030][i%3],-46.55,2.2,171.6+i*.6);
+// parede norte: bancada de ferramentas, carrinho e armários
+hx(8,2,.1,0x2d2f38,-33,2.3,162.4);for(let i=0;i<9;i++)hx(.1+(i%3)*.05,.7,.1,[0xb0b4c0,0xd8352f,0xf2a030][i%3],-36.5+i*.9,2.5,162.5);
+hx(8,.14,1.5,0x6a5a46,-33,1.05,163.2);[-36.5,-29.5].forEach(xx=>hx(2.2,1,1.3,0x3a3a46,xx,.5,163.2));hx(.5,.3,.4,0x777782,-33,1.27,163.1);hw(-33,163.2,8,1.5);
+hx(1.4,1.3,.8,0xc0281e,-39,.65,163);[.35,.7,1.05].forEach(y=>hx(1.2,.04,.05,0x7a1010,-39,y,163.42));hw(-39,163,1.4,.8);
+[-28.4,-27.4,-26.4,-25.4].forEach(xx=>{hx(.95,2.6,.8,0x3a5a7a,xx,1.3,162.8);hx(.06,.5,.04,0xcfd2d6,xx+.3,1.4,163.22)});hw(-26.9,162.8,3.9,.8);
+// parede sul: prateleira de peças, pneus, elevador e tambores
+[-45,-41,-37].forEach(xx=>hx(.15,3,.7,0x4a5a8a,xx,1.5,177.3));
+[.55,1.45,2.35].forEach((y,j)=>{hx(8.2,.1,.8,0x5a5a66,-41,y,177.3);if(j<2)for(let q=0;q<5;q++)hx(.9,.55,.6,[0x8a6a3a,0x6a7a5a,0xa05030][(q+j)%3],-44+q*1.6,y+.33,177.3)});
+for(let q=0;q<6;q++)cyl(.18,.35,[0xd8352f,0x2a62c8][q%2],-44.5+q*1.7,2.58,177.3);hw(-41,177.3,8.4,.8);
+[[-34.2,4],[-33,3]].forEach(([xx,nn])=>{for(let q=0;q<nn;q++)cyl(.55,.3,0x151515,xx,.15+q*.31,177);cyl(.3,.02,0x9a9aa4,xx,.15+(nn-1)*.31+.16,177);hw(xx,177,1.1,1.1)});
+[-30,-27.2].forEach(xx=>{hx(.5,3.6,.5,0xd8b020,xx,1.8,176.6);hx(.9,.1,.9,0x444450,xx,.08,176.6);[.4,.9].forEach(y=>hx(.52,.2,.52,0x16161a,xx,y,176.6));hx(.25,.15,1.6,0x666670,xx,.25,175.8);hw(xx,176.6,.6,.6)});hx(3.4,.35,.5,0x444450,-28.6,3.5,176.6);
+cyl(.5,1.1,0x1f4a8a,-25.9,.55,177.1);cyl(.52,.08,0xf2c230,-25.9,.8,177.1);cyl(.5,1.1,0x9a2020,-24.6,.55,177.1);cyl(.52,.08,0xf2c230,-24.6,.8,177.1);hw(-25.9,177.1,1.05,1.05);hw(-24.6,177.1,1.05,1.05);
+// entrada: pilares com faixas, rolo do portão, lâmpadas, placa e cones
+[162.6,177.4].forEach(zz=>{hx(1,4.6,1.2,0x4a4a56,-23.2,2.3,zz);[.35,1.05].forEach(y=>hx(1.02,.35,1.22,0xd8b020,-23.2,y,zz));hw(-23.2,zz,1,1.2)});
+cyl(.38,15.4,0x30303a,-23.3,3.9,170,0,'z');hx(.12,.6,15.4,0x6a6e78,-23.25,3.4,170);[3.25,3.45,3.65].forEach(y=>hx(.14,.03,15.4,0x3a3e48,-23.2,y,170));
+hx(.4,.25,.5,0xfff3d0,-22.8,3.0,163.4,0xfff3d0);hx(.4,.25,.5,0xfff3d0,-22.8,3.0,176.6,0xfff3d0);
+hx(.3,1.8,10.4,0x15151b,-22.3,5.7,170);hx(.32,.15,10.4,0xff9a1a,-22.3,4.85,170,0xff7a00);sign('OFICINA SUBTERRÂNEA',-22.12,5.7,170,10,1.6,'#15151b','#ffb03c',PI/2);
+sign('OFICINA',-46.62,3.7,170,4,.9,'#15151b','#ffb03c',PI/2);cone(-20.3,162.8);cone(-20.3,177.2);
+}
 function build(){built=1;
 hx(900,.2,900,0x1e2029,0,-.1,0);
 [-120,0,120].forEach(x=>{hx(14,.06,420,0x363842,x,.03,0);hx(.35,.07,420,0xc9a22e,x,.06,0)});[-120,0,70,170].forEach(z=>hx(420,.06,14,0x363842,0,.04,z));
@@ -819,15 +907,12 @@ const c=mkCar(0x2f3a2a,W(s*3.7),z+4,PI*.5,0);c.g.children.forEach(o=>o.isSpotLig
 const a=new THREE.MeshBasicMaterial({color:0xff2222}),b=new THREE.MeshBasicMaterial({color:0x2244ff}),la=new THREE.Mesh(new THREE.BoxGeometry(.5,.25,.5),a),lb=new THREE.Mesh(new THREE.BoxGeometry(.5,.25,.5),b);la.position.set(-.4,1.9,0);lb.position.set(.4,1.9,0);c.g.add(la,lb);FL.push({a,b});RB.push({x:W(0),z})});
 for(let z=-190;z<=190;z+=40)[-8.5,8.5].forEach(x=>{hx(.25,6,.25,0x444455,x,3,z);hx(1.2,.3,.5,0xffe9a0,x,6.1,z,0xffe9a0)});
 // lojas
-const store=(x,z,n)=>{hx(16,4,.4,0x4a3f36,x,2,z-5);hx(.4,4,10,0x4a3f36,x-8,2,z);hx(.4,4,10,0x4a3f36,x+8,2,z);hx(17,.4,11,0x2a2622,x,4.2,z);hx(10,1,1.2,0x6a5a46,x,.5,z-3);hw(x,z-5,16,.4);hw(x-8,z,.4,10);hw(x+8,z,.4,10);hw(x,z-3,10,1.2);label(n,W(x),6,z,2.2,'#ffd27a');pk(x-4,z+1,'m',0x33ff77);pk(x+4,z+1,'m',0x33ff77)};
-store(-60,35,'MERCADO LAGARTO');store(180,-60,'LANCHONETE');store(-180,35,'FARMÁCIA');
+shop(-60,35,'MERCADO LAGARTO','m');shop(180,-60,'LANCHONETE','l');shop(-180,35,'FARMÁCIA','f');
 [[-180,-60],[60,-160],[-60,-160]].forEach(([x,z])=>pk(x,z,'x',0xff9a2a));[[-180,-160],[180,-160],[-60,-60]].forEach(([x,z])=>pk(x,z,'c',0xffd23f));
 label('FERRO-VELHO',W(180),7,35,2.4,'#7fc8ff');[[170,30,'pt'],[190,40,'pa'],[180,46,'pn']].forEach(([x,z,k])=>pk(x,z,k,0x44aaff));
 [[165,40],[195,30],[185,25]].forEach(([x,z])=>{hx(4,1.3,2,0x3a3a42,x,.65,z);hw(x,z,4,2)});
-// oficina
-hx(24,.1,16,0x2a2a30,-35,.05,170);hx(.6,4.4,16,0x3a3a46,-47,2.2,170);hx(24,4.4,.6,0x3a3a46,-35,2.2,162);hx(24,4.4,.6,0x3a3a46,-35,2.2,178);hx(25,.4,17,0x24242c,-35,4.5,170);hw(-47,170,.6,16);hw(-35,162,24,.6);hw(-35,178,24,.6);
-hx(3,1,1.2,0x2a2a30,-44,.5,166);hx(1.2,.8,.05,0x0a2a1a,-44,1.7,165.5,0x33ff99);hx(3.2,1,1.2,0x5a4a30,-44,.5,173);hx(.3,.3,.3,0xffa030,-44,1.2,173,0xffa030);hx(10,.2,.3,0xffffff,-35,4.2,170,0xffffff);
-label('OFICINA SUBTERRÂNEA — ZONA SUL',W(-24),6.5,170,2.4,'#ffb03c');
+// oficina (garagem)
+hx(24,.1,16,0x2a2a30,-35,.05,170);garage();
 const mh=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.1,16),M(0x050505,0x6a00ff));mh.position.copy(MH);mh.userData.hd=1;S.add(mh);label('Bueiro',MH.x,3,MH.z,1.2,'#d9a8ff');
 ZN.forEach(z=>{z.p=pts(90,6,0x9b30ff,8);z.p.material.opacity=.45;S.add(z.p)});
 [[-140,3,-100,3],[116,15,116,70],[-120,-165,-120,-125],[4,-75,4,-20],[20,-116,90,-116],[-100,73,-40,73],[-176,60,-176,10]].forEach(([a,b,c,d])=>{const e=mkE(0,W(a),b,null);e.f=-1;e.a=[[W(a),b],[W(c),d]];e.k=0;e.al=0;e.t=0;e.stn=0;G3.push(e)});
@@ -997,6 +1082,63 @@ setTimeout(()=>say([['Astrom','Segura firme! Estamos saindo dos esgotos de Lagar
 const c3=$('c3');c3.className='card';c3.innerHTML='<i>CAPÍTULO 3</i><h3>CIDADE EM QUARENTENA</h3><small>Disponível</small>';c3.onclick=go;
 setInterval(()=>{const b=document.querySelector('button[data-k=menu]');if(!b||b.dataset.c3)return;b.dataset.c3=1;const n=document.createElement('button');n.textContent='CAPÍTULO 3 ▸';n.style.marginRight='10px';n.onclick=go;b.parentNode.insertBefore(n,b);
 let s=12;const p=document.createElement('p');p.style.color='#ffb03c';p.textContent='O Capítulo 3 começa em 12s...';b.parentNode.insertBefore(p,n);cdn=setInterval(()=>{s--;p.textContent='O Capítulo 3 começa em '+s+'s...';if(s<=0){clearInterval(cdn);go()}},1000)},500);
+})();
+</script>
+<script>
+// ===== TELA DE ESCOLHA DE SLOT =====
+(()=>{
+const q=i=>document.getElementById(i);
+const st=document.createElement('style');st.textContent=`
+#slv{position:fixed;inset:0;z-index:10;background:#000e;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;color:#fff;text-align:center}
+#slv h2{font-family:Impact,'Arial Black',sans-serif;color:#c4121f;font-size:clamp(28px,6vw,44px);letter-spacing:3px;margin:0 0 4px}
+#slv p{color:#aaa;margin:0 0 16px;font-size:14px}
+.sl-i{display:flex;align-items:center;gap:12px;width:min(440px,88vw);box-sizing:border-box;margin:6px 0;padding:14px 16px;background:#1d0a0f;border:1px solid #7a1522;cursor:pointer;text-align:left}
+.sl-i:hover{background:#3a0a12;box-shadow:0 0 18px #a01020}
+.sl-i.off{opacity:.35;cursor:not-allowed;box-shadow:none;background:#1d0a0f}
+.sl-i i{font-style:normal;color:#c4121f;font-size:12px;letter-spacing:2px;display:block}
+.sl-i b{font-size:18px;display:block;margin-top:3px}
+.sl-i small{color:#ffb03c}
+.sl-i .sl-t{flex:1}
+.sl-d{padding:8px 12px;border:1px solid #7a1522;color:#c88;font-size:16px}
+.sl-d:hover{background:#7a1522;color:#fff}
+#slv button{margin-top:16px;font-size:16px;padding:10px 26px;background:#2a0a10;border:1px solid #7a1522}
+`;document.head.appendChild(st);
+const ov=document.createElement('div');ov.id='slv';document.body.appendChild(ov);
+const info=n=>{const a=LVS.get(n,'lv_save'),c2=LVS.get(n,'lv_c2'),c3=LVS.get(n,'lv_c3');
+ if(c3!==null)return c3==='fim'?'Capítulo 3 concluído':'Capítulo 3 em andamento';
+ if(c2==='fim')return 'Capítulo 2 concluído';
+ if(a!==null){const m=+a;return m>=5?'Capítulo 1 concluído':m>0?'Capítulo 1 — missão '+m+' de 4':'Capítulo 1 — início'}
+ return null};
+const close=()=>{ov.style.display='none';ov.innerHTML=''};
+function pick(title,sub,cb,o){o=o||{};
+ const draw=()=>{
+  ov.innerHTML='<h2>'+title+'</h2><p>'+sub+'</p>';
+  [1,2,3].forEach(n=>{const f=info(n),has=LVS.get(n,'lv_save')!==null,off=o.onlySaved&&!has;
+   const d=document.createElement('div');d.className='sl-i'+(off?' off':'');
+   d.innerHTML='<div class="sl-t"><i>SLOT '+n+'</i><b>'+(f?'<small>'+f+'</small>':'Vazio')+'</b></div>'+(f&&!o.del?'<div class="sl-d" title="Apagar slot">🗑</div>':'');
+   d.onclick=e=>{
+    if(e.target.classList.contains('sl-d')){if(confirm('Apagar todo o progresso do SLOT '+n+'?')){LVS.clear(n);draw()}return}
+    if(off)return;
+    if(o.del){if(!f)return;if(confirm('Apagar todo o progresso do SLOT '+n+'?')){LVS.clear(n);close();cb&&cb(n)}return}
+    if(o.warn1&&+LVS.get(n,'lv_save')>0&&!confirm('O SLOT '+n+' já tem progresso no Capítulo 1. Começar do início e substituir?'))return;
+    LVS.set(n);close();cb&&cb(n)};
+   ov.appendChild(d)});
+  const b=document.createElement('button');b.textContent='VOLTAR';b.onclick=close;ov.appendChild(b)};
+ draw();ov.style.display='flex'}
+addEventListener('keydown',e=>{if(e.code==='Escape'&&ov.style.display==='flex')close()});
+const wrap=(id,title,sub,o)=>{const el=q(id);if(!el||el.dataset.sl)return;el.dataset.sl=1;const f=el.onclick;
+ el.onclick=function(e){pick(title,sub,()=>f&&f.call(el,e),o)}};
+const SUB='Escolha em qual slot o progresso será salvo';
+wrap('go','ESCOLHA O SLOT',SUB,{warn1:1});
+wrap('go2','ESCOLHA O SLOT',SUB);
+wrap('c3','ESCOLHA O SLOT',SUB);
+wrap('bnew','NOVO JOGO',SUB,{warn1:1});
+wrap('bcon','CONTINUAR',"Escolha o slot que deseja continuar",{onlySaved:1});
+// botão "Continuar" aparece se algum slot tiver progresso
+const anySave=()=>[1,2,3].some(n=>LVS.get(n,'lv_save')!==null);
+q('mn').querySelectorAll('.mi[data-p="jg"]').forEach(b=>b.addEventListener('click',()=>{q('bcon').style.display=anySave()?'block':'none'}));
+// configurações: "Apagar progresso" agora pergunta qual slot
+q('sp').addEventListener('click',e=>{if(e.target.id==='clr'){e.stopPropagation();const t=e.target;pick('APAGAR SLOT','Escolha o slot que deseja apagar',()=>{t.textContent='APAGADO'},{del:1})}},true);
 })();
 </script>
 <script>
