@@ -943,7 +943,7 @@ if(hh){obj('O GRUMBLE está caçando você! Fuja: ele não entra na Oficina. Des
 else{obj('GRUMBLE! Corra até o carro no beco e fuja pelo Leste até a Oficina da Zona Sul!');say([['Astrom','(rádio) O QUE É AQUILO?! Vai pro carro, Lagarto! AGORA!']])}}
 function afterDl(){ph=5;alarm=1;PLT.forEach(l=>l.intensity=0);hemi.intensity=.04;G3.forEach(e=>{if(e.f>=0){e.al=1;e.t=999}});obj('As luzes apagaram! Desça pelas escadas e saia pelos fundos!');
 say([['📡 Viktor','(interceptado) Embarquem os contêineres do PF-505 no Porto Sul antes do amanhecer. Os dois prisioneiros vão no mesmo navio.'],['Lagarto','Porto Sul... e os prisioneiros... Cat e Pump!'],['ALARME','INTRUSÃO NA SALA DE SERVIDORES. TRANCAR TODAS AS SAÍDAS.']])}
-function finish(){fin=1;drv.v=0;stg('fim');say([['Lagarto','Conseguimos... a oficina!'],['Astrom','O Grumble ficou para trás, mas o Porto Sul zarpa antes do amanhecer.'],['Astrom','Cat e Pump estão naquele navio. A gente vai buscá-los.']],()=>{en3.style.display='flex';en3.innerHTML='<h1 style="font-size:clamp(28px,6vw,56px);color:#b97bff;text-shadow:0 0 20px #7a1fff;font-family:Impact,sans-serif">FIM DO CAPÍTULO 3</h1><p style="color:#ccc;max-width:520px">Cidade em Quarentena concluído. Progresso salvo.<br>Capítulo 4 — Em breve: resgatar Cat e Pump no Porto Sul.</p><button id="m3">VOLTAR AO MENU</button>';$('m3').onclick=()=>location.reload()})}
+function finish(){fin=1;drv.v=0;stg('fim');say([['Lagarto','Conseguimos... a oficina!'],['Astrom','O Grumble ficou para trás, mas o Porto Sul zarpa antes do amanhecer.'],['Astrom','Cat e Pump estão naquele navio. A gente vai buscá-los.']],()=>{fin=0;ph=7;gum=0;Mo.visible=false;window.lvC3done=1;window.lvMoney&&lvMoney.add(200);toast('Capítulo 3 concluído! +200 🪙 · Mundo aberto liberado.');obj('Explore a cidade e pegue itens. Abra o celular (C) → Missões para começar o Capítulo 4')})}
 const pcAct=()=>{if(ph===2){ph=3;stg(3);say([['Astrom','Pen drive conectado. A credencial da Diretoria veio da Torre de Comunicações Central.'],['Astrom','Mas a Torre é blindada. Preciso de 3 chips de acesso das vans da Diretoria espalhadas pela cidade para forjar um crachá.'],['Lagarto','Chips espalhados por aí, com o PF-505 à solta... vamos.']],()=>obj('Encontre os 3 chips de acesso da Diretoria (0/3). Mercados e becos têm suprimentos.'));return}
 if(ph===3&&chips>=3&&!badge){badge=1;say([['Astrom','Crachá forjado! Agora a Torre: entre pelos fundos, a lanterna UV (F) mostra o caminho.']],()=>obj('Vá até a Torre Central (centro) e ache a entrada de manutenção com a lanterna UV (F)'));return}
 say([['Lagarto','O computador da base.']])};
@@ -966,7 +966,7 @@ const mc3=$('mm').getContext('2d');
 function mini(){const p=drv?drv.g.position:P.position;mc3.save();mc3.fillStyle='#0b0d12';mc3.fillRect(0,0,150,150);mc3.translate(75,75);mc3.rotate(cy);mc3.scale(.4,.4);mc3.translate(-p.x,-p.z);
 if(!tw){mc3.fillStyle='#3a3c48';[-120,0,120].forEach(x=>mc3.fillRect(W(x)-7,-210,14,420));[-120,0,70,170].forEach(z=>mc3.fillRect(W(-250),z-7,500,14));mc3.fillStyle='#0d3a55';mc3.fillRect(W(-250),100,500,12);mc3.fillStyle='#555a6a';mc3.fillRect(W(60)-9,-69,18,18);
 ZN.forEach(z=>{mc3.fillStyle='rgba(155,48,255,.4)';mc3.beginPath();mc3.arc(z.x,z.z,z.r,0,7);mc3.fill()});
-PU.forEach(u=>{if(u.got||ph<3)return;mc3.fillStyle='#'+u.c.toString(16).padStart(6,'0');mc3.fillRect(u.x-4,u.z-4,8,8)});
+PU.forEach(u=>{if(u.got||ph<1||(u.k==='c'&&ph<3))return;mc3.fillStyle='#'+u.c.toString(16).padStart(6,'0');mc3.fillRect(u.x-4,u.z-4,8,8)});
 if(gum){mc3.fillStyle='#f22';mc3.beginPath();mc3.arc(Mo.position.x,Mo.position.z,9,0,7);mc3.fill()}
 let o=null;if(ph===1)o=RT1[ri]||WS;else if(ph===2)o=WS;else if(ph===3)o=!badge?(chips>=3?WS:(PU.find(u=>u.k==='c'&&!u.got)||null)):TWF;else if(ph===6)o=drv?(wi<WPS.length?WPS[wi]:WS):CAR0;if(!o&&ph===5)o=DOOR;
 if(o){const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz),k=d>150?150/d:1;mc3.strokeStyle='#ffd23f';mc3.lineWidth=5;mc3.setLineDash([12,9]);mc3.beginPath();mc3.moveTo(p.x,p.z);mc3.lineTo(o.x,o.z);mc3.stroke();mc3.setLineDash([]);mc3.fillStyle='#ffd23f';mc3.beginPath();mc3.arc(p.x+dx*k,p.z+dz*k,9,0,7);mc3.fill()}
@@ -1024,8 +1024,8 @@ if(alarm&&alg){alg.gain.value=.035;alo.frequency.value=Math.floor(t*2.5)%2?900:6
 // sirenes dos bloqueios
 if(!tw&&Math.floor(t*1.4)!==sirT){sirT=Math.floor(t*1.4);if(RB.some(r=>Math.hypot(pp.x-r.x,pp.z-r.z)<60))tone('sine',700,1000,.6,.05)}
 // coleta
-if(!tw&&ph>=2)PU.forEach(u=>{if(u.got||Math.hypot(pp.x-u.x,pp.z-u.z)>(drv?3.5:2.4))return;
-if((u.k==='x'||u.k==='c')&&ph<3)return;u.got=1;u.m.visible=u.b.visible=false;tone('triangle',600,1400,.3,.25);
+if(!tw&&ph>=1)PU.forEach(u=>{if(u.got||Math.hypot(pp.x-u.x,pp.z-u.z)>(drv?3.5:2.4))return;
+if(u.k==='c'&&ph<3)return;u.got=1;window.lvMoney&&lvMoney.add({m:10,x:25,c:30}[u.k]||40);u.m.visible=u.b.visible=false;tone('triangle',600,1400,.3,.25);
 if(u.k==='m'){inv.med++;toast('🍖 Kit médico/comida'+kt('H'))}else if(u.k==='c'){chips++;toast('💾 Chip de acesso '+chips+'/3');obj(chips<3?'Chips de acesso: '+chips+'/3':'Volte à Oficina e use o computador (E) para forjar o crachá');if(chips===2&&!huntDone){huntDone=1;setTimeout(()=>{if(ph===3&&!gum&&!tw)spawnG(1)},6000)}}else if(u.k==='x'){if(!inv.bat){inv.bat=1;inv.gr++;toast('⚡ Bastão elétrico + granada de luz'+kt('R/G'))}else{inv.gr+=2;toast('💡 +2 granadas de luz'+kt('G'))}}
 else{inv[u.k]=1;toast({pt:'🔧 Motor turbo',pa:'🛡 Placa de blindagem',pn:'⚡ Tanque de nitro'}[u.k]+' — leve à Oficina')}sv()});
 // missões
@@ -1053,7 +1053,7 @@ c.fillStyle='#0d3a55';c.fillRect(0,MZ(100),1000,24);c.fillStyle='#5a5f70';c.fill
 ZN.forEach(z=>{c.fillStyle='rgba(155,48,255,.35)';c.beginPath();c.arc(MX(z.x),MZ(z.z),z.r*2,0,7);c.fill()});
 c.font='bold 20px sans-serif';c.textAlign='center';const lab=(t,x,z,col)=>{c.fillStyle=col;c.beginPath();c.arc(MX(x),MZ(z),7,0,7);c.fill();c.fillText(t,MX(x),MZ(z)-14)};
 c.fillStyle='#667';c.fillRect(MX(W(60))-18,MZ(-60)-18,36,36);lab('TORRE',W(60),-60,'#9fe8ff');lab('OFICINA',WS.x,WS.z,'#ffb03c');lab('MERCADO',W(-60),35,'#ffd27a');lab('LANCHONETE',W(180),-60,'#ffd27a');lab('FARMÁCIA',W(-180),35,'#ffd27a');lab('FERRO-VELHO',W(180),35,'#7fc8ff');lab('PONTE',W(0),106,'#aab');
-if(ph>=3)PU.forEach(u=>{if(u.got)return;c.fillStyle='#'+u.c.toString(16).padStart(6,'0');c.fillRect(MX(u.x)-6,MZ(u.z)-6,12,12)});
+if(ph>=1)PU.forEach(u=>{if(u.got||(u.k==='c'&&ph<3))return;c.fillStyle='#'+u.c.toString(16).padStart(6,'0');c.fillRect(MX(u.x)-6,MZ(u.z)-6,12,12)});
 const o=objT();if(o){c.strokeStyle='#ffd23f';c.lineWidth=4;c.beginPath();c.arc(MX(o.x),MZ(o.z),14,0,7);c.stroke();c.fillStyle='#ffd23f';c.fillText('OBJETIVO',MX(o.x),MZ(o.z)-20)}
 if(gum){c.fillStyle='#f22';c.beginPath();c.arc(MX(Mo.position.x),MZ(Mo.position.z),12,0,7);c.fill();c.fillText('GRUMBLE',MX(Mo.position.x),MZ(Mo.position.z)-18)}
 if(wpt){c.fillStyle='#ff4fd8';c.beginPath();c.arc(MX(wpt.x),MZ(wpt.z),13,0,7);c.fill();c.fillStyle='#fff';c.fillText('DESTINO',MX(wpt.x),MZ(wpt.z)-20)}
@@ -1064,7 +1064,7 @@ mcv.onclick=e=>{const r=mcv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width
 $('mrm').onclick=()=>{wpt=null;drawMap()};$('mcl').onclick=closeMap;
 addEventListener('keydown',e=>{if(!on||e.repeat)return;if(e.code==='KeyM')mp.style.display==='flex'?closeMap():openMap();else if(e.code==='Escape')closeMap()});
 // ---------- início
-function go(){const sv0=rstg(),cont=sv0==='fim'||(+sv0>=3);on=1;ready=false;cut=0;free=false;bed=0;incar=null;window.lvCine=false;clearInterval(cdn);fin=0;ld3();snap=1;ri=0;wpt=null;closeMap();$('mm').style.pointerEvents='auto';$('mm').style.cursor='pointer';$('mm').onclick=openMap;pc.forEach(c=>c.g.visible=false);
+function go(){const sv0=rstg(),cont=sv0==='fim'||(+sv0>=3);window.lvC3on=1;window.lvC4on=0;window.lvC3done=sv0==='fim'?1:0;window.lvC3off=()=>{on=0;try{closeMap()}catch(e){}};on=1;ready=false;cut=0;free=false;bed=0;incar=null;window.lvCine=false;clearInterval(cdn);fin=0;ld3();snap=1;ri=0;wpt=null;closeMap();$('mm').style.pointerEvents='auto';$('mm').style.cursor='pointer';$('mm').onclick=openMap;pc.forEach(c=>c.g.visible=false);
 $('start').style.display='none';$('end').style.display='none';en3.style.display='none';
 const ub=document.querySelector('button[data-k=menu]');if(ub){let u=ub;while(u.parentNode&&u.parentNode!==document.body)u=u.parentNode;u.style.display='none'}
 if(!AC)aud();killLights();if(!built)build();
@@ -1148,6 +1148,178 @@ const tocar=()=>{if(st.style.display==='none')return;m.volume=vol();if(m.paused)
 tocar();['pointerdown','click','keydown'].forEach(t=>addEventListener(t,tocar,true));
 document.getElementById('sp').addEventListener('input',e=>{if(e.target.dataset.k==='vol')m.volume=e.target.value/100});
 new MutationObserver(()=>{if(st.style.display==='none')m.pause()}).observe(st,{attributes:true,attributeFilter:['style']});
+})();
+</script>
+<script>
+;(()=>{ // dinheiro compartilhado (Capítulos 3 e 4)
+let d={cash:0,bank:0};try{const o=JSON.parse(localStorage.getItem('lv_money'));if(o){d.cash=+o.cash||0;d.bank=+o.bank||0}}catch(e){}
+const sv=()=>{try{localStorage.setItem('lv_money',JSON.stringify(d))}catch(e){}};
+window.lvMoney={get cash(){return d.cash},set cash(v){d.cash=Math.max(0,Math.floor(v));sv()},get bank(){return d.bank},set bank(v){d.bank=Math.max(0,Math.floor(v));sv()},add(n){d.cash+=n;sv()},deposit(n){n=Math.min(Math.floor(n),d.cash);d.cash-=n;d.bank+=n;sv();return n},withdraw(n){n=Math.min(Math.floor(n),d.bank);d.bank-=n;d.cash+=n;sv();return n}};
+})();
+;(()=>{ // ===== CAPÍTULO 4: SOBREVIVENTES DE LAGARTO CITY =====
+const $=i=>document.getElementById(i),X0=6000,PI=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rn=Math.random,H=Math.hypot;
+let inv4={med:0,gr:0,bat:0},up4={t:0,a:0,n:0,q:0},sm={f:0,w:0,p:0,d:{}},PU4=[],on4=0,ms=0,st=0,ox=0,yw=0,vy=0,qu=0,qE=100,dash=0,dv=null,fin4=0,uv4=0,bnd=[],E=[],acts=[],cur=null,drv=null,hold=0,toastT,otT,chk=[0,0],pf=0,fl=0,ft=0,pa=0,cars=[],obs=[],fps=[],dr=null,wg=new THREE.Group(),keys={},t4=0,hit=0,cf=0,lastMs=0;
+S.add(wg);
+const bx=(w,h,d,c,x,y,z,e)=>box(w,h,d,M(c,e||0),x,y,z,wg);
+const sp=(r,c,x,y,z,g,e)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),M(c,e||0));m.position.set(x,y,z);g.add(m);return m};
+const bg=(w,h,d,c,x,y,z,g,e)=>box(w,h,d,M(c,e||0),x,y,z,g);
+const ground=box(6000,.2,3000,M(0x14111c),X0+2500,-.1,200);
+// ---------- personagens
+function mkPump(){const g=new THREE.Group(),c=0x4b5a2c;bg(1.5,1.5,1,c,0,1.4,0,g);[-.4,.4].forEach(x=>bg(.55,1,.55,c,x,.5,0,g));[-1,1].forEach(s=>bg(.45,1.3,.45,c,s*1,1.4,0,g));sp(.62,0xff8a1f,0,2.5,0,g);bg(1,.22,.8,0x2a3a1a,0,3.0,0,g);bg(.9,.12,.5,0x2a3a1a,0,2.95,-.65,g);bg(.28,.28,2.4,0x9aa0a8,1.2,1.5,.5,g);bg(.9,.35,.35,0x9aa0a8,1.2,1.5,1.7,g);g.visible=false;S.add(g);return g}
+function mkCat(){const g=new THREE.Group(),c=0x1fc8c0;bg(.9,1.2,.55,c,0,1.3,0,g);[-.22,.22].forEach(x=>bg(.3,.8,.3,0x23303a,x,.4,0,g));[-1,1].forEach(s=>bg(.25,1,.25,c,s*.6,1.3,0,g));sp(.45,0xf1d3b0,0,2.3,0,g);[-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.17,.42,4),M(0x2a2a33));e.position.set(s*.28,2.8,0);g.add(e)});bg(.8,.16,.12,0x222222,0,2.62,.38,g);bg(.6,.1,.05,0x66ddff,0,2.62,.45,g,0x2288aa);bg(.12,.5,.12,0xc9a36a,-.6,.85,.3,g);g.visible=false;S.add(g);return g}
+function mkEn(t,x,z,aw,y){const g=new THREE.Group(),m=t==='m';bg(m?.95:.7,m?1.3:.9,.55,m?0x22262f:0x3d2a55,0,m?1.2:.7,0,g);bg(m?.5:.45,m?.5:.4,.5,m?0x333640:0x5b3c80,0,m?2.1:1.35,0,g);bg(m?.42:.35,.12,.06,m?0xff2222:0x66ff66,0,m?2.15:1.4,.27,g,m?0xff0000:0x33ff33);if(m)bg(.15,.15,.9,0x111111,.55,1.4,.4,g);g.position.set(x,y||0,z);wg.add(g);const e={g,t,hp:m?3:1,stn:0,aw:aw?1:0,cd:0,x,z};E.push(e);return e}
+function mkDrone(x,y,z){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,.4,12),M(0x333844));g.add(b);[[-1.6,-1.6],[1.6,-1.6],[-1.6,1.6],[1.6,1.6]].forEach(([a,c])=>bg(1.2,.08,.2,0x777,a,.35,c,g));sp(.3,0xff2222,0,-.35,0,g,0xff0000);g.position.set(x,y,z);wg.add(g);return g}
+const pump=mkPump(),cat=mkCat();let car4=null;
+// orbe roxa
+const orb=new THREE.Group();{orb.add(new THREE.Mesh(new THREE.SphereGeometry(.95,16,12),new THREE.MeshBasicMaterial({color:0xa64dff,transparent:true,opacity:.85})));orb.add(new THREE.Mesh(new THREE.SphereGeometry(1.3,12,10),new THREE.MeshBasicMaterial({color:0xd9a8ff,transparent:true,opacity:.25,wireframe:true})))}
+const spk=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(90),3)),new THREE.PointsMaterial({color:0xe9d0ff,size:.22}));orb.add(spk);const ol=new THREE.PointLight(0xa64dff,2,16);ol.userData.c4=1;orb.add(ol);orb.visible=false;S.add(orb);
+const lan=new THREE.PointLight(0xffffff,.5,40);lan.userData.c4=1;S.add(lan);
+// ---------- UI
+const mk=(id,css)=>{const d=document.createElement('div');d.id=id;d.style.cssText=css;document.body.appendChild(d);return d};
+const tst=mk('t4','position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:4;pointer-events:none;background:#000c;color:#ffd23f;padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .3s;text-align:center'),
+qb=mk('qb4','position:fixed;left:14px;bottom:60px;z-index:3;width:150px;height:14px;border:1px solid #a64dff;border-radius:7px;background:#000a;display:none;overflow:hidden'),
+en4=mk('end4','position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:#000d;color:#fff');
+const ih=mk('inv4','position:fixed;right:14px;top:215px;z-index:3;pointer-events:none;background:#000a;border:1px solid #a64dff;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.5;display:none;color:#fff');
+qb.innerHTML='<div style="height:100%;width:100%;background:linear-gradient(90deg,#6a1fff,#d9a8ff)"></div><span style="position:absolute;left:6px;top:-1px;font-size:11px;color:#fff">Q · IMPULSO PÚRPURA</span>';
+const toast=t=>{tst.textContent=t;tst.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>tst.style.opacity=0,2600)};
+const obj=t=>{$('ot').textContent=t;const o=$('obj');o.querySelector('small').textContent='OBJETIVO';o.classList.add('ver');clearTimeout(otT);otT=setTimeout(()=>o.classList.remove('ver'),9000);tone('sine',660,660,.18,.2)};
+const talking=()=>getComputedStyle($('dlg')).display!=='none';
+// ---------- mundo
+function mood(dark){S.background.set(dark?0x04040a:0x140b26);S.fog.color.set(dark?0x04040a:0x1a0d33);S.fog.density=dark?.03:.012;hemi.intensity=dark?.25:.9;hemi.color.set(0x8a7ad8);hemi.groundColor.set(0x2a1a44);sun.intensity=dark?0:.4;sun.castShadow=false;lan.intensity=dark?.9:.4}
+function slab(x0,x1,z0,z1,c){bx(x1-x0,.4,z1-z0,c||0x2a2838,(x0+x1)/2,-.2,(z0+z1)/2);bnd.push([x0,x1,z0,z1])}
+function setup(n){if(n>1&&n>ms){const r=[0,50,60,80,100,120,150][n-1],j=Math.floor(lvMoney.bank*.05);lvMoney.add(r);lvMoney.bank+=j;setTimeout(()=>toast('✅ Missão concluída: +'+r+' 🪙'+(j?' · juros do cofre +'+j:'')),1200)}ms=n;st=0;fl=0;ft=0;hold=0;pf=0;obs=[];fps=[];PU4=[];cars.forEach(c=>c.g.visible=false);cars=[];dr=null;S.remove(wg);wg=new THREE.Group();S.add(wg);E=[];bnd=[];drv=null;dash=0;orb.visible=false;P.visible=true;A.visible=false;pump.visible=cat.visible=false;uv4=0;ox=X0+(n-1)*400;car4.g.visible=false;vy=0;mood(n===3||n===4);
+const sp0=(x,z,y)=>{P.position.set(ox+x,y||0,z);chk=[ox+x,z]};
+if(n===1){slab(-22,22,-22,22,0x33303c);bx(5,1,1.6,0x6a4a2a,ox+8,.5,-12);bx(22,6,1,0x3a3848,ox,3,-22);bx(1,6,22,0x3a3848,ox-22,3,0);bx(1,6,22,0x3a3848,ox+22,3,0);[-14,14].forEach(x=>bx(.6,5,.6,0x555,ox+x,2.5,-20,0xffb03c));car4.g.visible=true;car4.g.position.set(ox,0,10);car4.rot=0;car4.g.rotation.y=0;car4.v=0;sp0(-4,0);yw=0;
+setTimeout(()=>{tone('sawtooth',300,500,.3,.15);say([['📻 Cat','(rádio, chiado) Lagarto... alguém na escuta? Eu e o Pump estamos cercados no Shopping Central, no Bairro Comercial!'],['📻 Cat','A Diretoria tomou os andares de baixo. Não aguentamos muito mais. Por favor!'],['Astrom','Pega os equipamentos na bancada e vai de carro. Eu coordeno daqui.']],()=>obj('Pegue os equipamentos na bancada (E)'))},900)}
+if(n===2){bnd.push([ox-58,ox+58,-30,430]);bx(116,.1,470,0x2b2b35,ox,0,200);bx(26,.12,470,0x1f1f28,ox,.02,200);for(let z=0;z<430;z+=18)[-13,13].forEach(x=>bx(.5,6,.5,0x445,ox+x,3,z,0x6633aa));for(let z=0;z<430;z+=45)[-1,1].forEach(s=>bx(30,12+rn()*14,30,0x262636,ox+s*78,8,z));
+for(let i=0;i<14;i++){const o=bx(3,2,2.5,0x7a2a2a,ox+(rn()*20-10),1,70+i*24+rn()*8);obs.push(o)}bx(14,5,3,0x3a3848,ox,2.5,440);
+[[-20,40,'b'],[20,95,'b'],[-5,260,'b'],[-40,30,'m'],[35,80,'m'],[-30,140,'m'],[45,215,'m'],[-45,60,'x'],[40,170,'x'],[-40,110,'pt'],[48,125,'pa'],[-35,200,'pn']].forEach(([x,z,k])=>pk4(ox+x,z,k));
+car4.g.visible=true;car4.g.position.set(ox,0,0);car4.rot=0;car4.g.rotation.y=0;car4.v=0;drv=car4;P.visible=false;[-1,1].forEach((s,i)=>{const c=mkCar(0x1a3a8a,ox+s*4,-26-i*10,0,0);c.g.visible=false;cars.push(c)});chk=[ox,0];
+obj('Mundo aberto: pegue comida, armas e peças (pontos coloridos) ou siga a rua ao norte até o Shopping. Passando do meio do bairro, a Diretoria te caça!');say([['Astrom','(rádio) A rua está livre por enquanto. Pegue o que puder: comida, armas e peças. Mas depois do meio do bairro as viaturas vão te caçar!']])}
+if(n===3){slab(-20,20,0,70,0x1b1a22);bx(40,8,1,0x2a2a30,ox,4,70);bx(1,8,70,0x2a2a30,ox-20,4,35);bx(1,8,70,0x2a2a30,ox+20,4,35);bx(14,5,.6,0x666a74,ox,2.5,3);[8,18,28,38].forEach(z=>bx(2,.5,3,0x2a2a30,ox-12+(z%20),.3,z));[[-8,60],[-4,50],[2,46],[6,40],[10,52],[14,56]].forEach(([x,z])=>{const f=bx(.9,.05,1.5,0x9f4fff,ox+x,.05,z,0x9f4fff);f.visible=false;fps.push(f)});bx(2,2.2,1.5,0x3a3a44,ox+14,1.1,62);bx(.6,.6,.2,0xffcc33,ox+14,1.9,61.2,0xaa8800);sp0(0,66);yw=PI;
+mkEn('m',ox-6,6,0);mkEn('m',ox,6,0);mkEn('m',ox+6,6,0);
+setTimeout(()=>say([['Lagarto','Garagem às escuras... a lanterna UV (F) deve mostrar pegadas.'],['Astrom','Siga as pegadas até o gerador e desligue a luz. Depois, derrube os guardas da porta sem fazer barulho.']],()=>obj('Ative a lanterna UV (F), siga as pegadas até o gerador (E)')),600)}
+if(n===4){slab(-26,26,-4,46,0x24222c);bx(52,7,1,0x2f2d38,ox,3.5,46);bx(1,7,50,0x2f2d38,ox-26,3.5,21);bx(1,7,50,0x2f2d38,ox+26,3.5,21);bx(6,5,.4,0x35e0ff,ox,2.6,45.4,0x1188aa);bx(5,2.5,2.5,0x555a66,ox,1.25,38,0x111);sp0(0,0);yw=0;obj('Hackeie o painel magnético (segure E) para libertar o Pump');pump.position.set(ox,0,38);pump.visible=true}
+if(n===5){for(let f=0;f<3;f++){const c=ox+f*60;bnd.push([c-20,c+20,-20,20]);bx(40,.4,40,0x2a2833,c,-.2,0);bx(40,7,1,0x35323f,c,3.5,-20);bx(1,7,40,0x35323f,c-20,3.5,0);bx(1,7,40,0x35323f,c+20,3.5,0);bx(10,6,1.2,0x6a6f7a,c,3,-12,0x222);bx(3,1.2,3,0x6a4a2a,c-12,.6,-8);bx(3,1.2,3,0x6a4a2a,c+12,.6,-8);}
+sp0(0,16);pump.visible=true;pump.position.set(ox+4,0,17);pf=1;yw=PI;spawnF();obj('Proteja o Pump enquanto ele arromba a porta de ferro (andar 1/3)')}
+if(n===6){bnd.push([ox-30,ox-6,-8,8],[ox+14,ox+38,-8,8]);bx(24,.4,16,0x3a3a46,ox-18,-.2,0);bx(24,.4,16,0x3a3a46,ox+26,-.2,0);const br=bx(20,.4,3,0x7a7f8c,ox+4,-.2,0);br.userData.br=1;bx(1,2,16,0x555,ox-30,1,0);bx(1,2,16,0x555,ox+38,1,0);sp0(-24,0);yw=PI/2;pump.visible=true;pf=1;pump.position.set(ox-26,0,3);cat.visible=true;cat.position.set(ox+34,0,0);cat.rotation.y=-PI/2;mood(0);
+obj('Atravesse a passarela até a Cat (ponto laranja)');say([['Lagarto','A Cat está do outro lado da passarela!'],['Pump','Vai! Eu seguro essa porta aqui.']])}
+if(n===7){bnd.push([ox-14,ox+14,-20,425]);bx(28,.1,470,0x2b2b35,ox,0,200);for(let z=0;z<430;z+=18)[-14,14].forEach(x=>bx(.5,6,.5,0x445,ox+x,3,z,0x6633aa));[100,200,300].forEach(z=>obs.push(bx(14,2.4,1.6,0xaa5522,ox+(rn()*6-3),1.2,z)));car4.g.visible=true;car4.g.position.set(ox,0,0);car4.rot=0;car4.g.rotation.y=0;car4.v=0;A.visible=true;A.position.set(ox+1.2,0,-.5);A.rotation.y=0;sp0(-3,-6);yw=0;pump.visible=cat.visible=true;pump.position.set(ox-5,0,-8);cat.position.set(ox+5,0,-8);bx(16,6,2,0x3a3848,ox,3,440);bx(5,.3,5,0xffb03c,ox,.1,415,0xffb03c);
+[[-8,60],[8,160],[-8,260]].forEach(([x,z])=>pk4(ox+x,z,'m'));obj('Entre no carro (E) com todos a bordo');say([['Cat','Descemos pela escada de emergência. Os guardas vão chegar a qualquer momento!'],['Astrom','Entrem! Eu levo vocês! Lagarto, assume o volante: preciso da arma!']])}
+}
+function pk4(x,z,k){const c={m:0x33ff77,x:0xff9a2a,b:0xffd23f}[k]||0x44aaff,m=bx(.8,.8,.8,c,x,1.1,z,c);m.rotation.y=.6;const b=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,16,10,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.22,depthWrite:false}));b.position.set(x,8,z);wg.add(b);PU4.push({x,z,k,m,b,got:0})}
+function collect(p){PU4.forEach(u=>{if(u.got||H(p.x-u.x,p.z-u.z)>(drv?3.8:2.4))return;u.got=1;u.m.visible=u.b.visible=false;tone('triangle',600,1400,.3,.25);
+if(u.k==='m'){inv4.med++;sm.f++;toast('🍖 Comida/kit médico (H para curar)');if(sm.f===3&&!sm.d.f){sm.d.f=1;inv4.med+=2;setTimeout(()=>toast('✅ Secundária concluída: Comida! +2 kits'),2700)}}
+else if(u.k==='x'){lvMoney.add(10);sm.w++;if(!inv4.bat){inv4.bat=1;inv4.gr++;toast('⚡ Bastão elétrico (R) + granada de luz (G)')}else{inv4.gr+=2;toast('💡 +2 granadas de luz (G)')}if(sm.w===2&&!sm.d.w){sm.d.w=1;inv4.gr+=2;setTimeout(()=>toast('✅ Secundária concluída: Arsenal! +2 granadas'),2700)}}
+else if(u.k==='b'){lvMoney.add(40);toast('💼 Maleta: +40 🪙')}else{up4[{pt:'t',pa:'a',pn:'n'}[u.k]]=1;sm.p++;toast({pt:'🔧 Motor turbo instalado',pa:'🛡 Blindagem instalada',pn:'⚡ Nitro melhorado (Shift)'}[u.k]);if(sm.p===3&&!sm.d.p){sm.d.p=1;setTimeout(()=>toast('✅ Secundária concluída: Carro turbinado!'),2700)}}
+try{localStorage.setItem('lv_c4inv',JSON.stringify({inv4,up4}))}catch(e){}})}
+function spawnF(){const c=ox+fl*60;for(let i=0;i<3+fl;i++)mkEn('i',c+(i%3-1)*8,8+i*2,1)}
+function endScene(){fin4=1;drv=null;car4.g.visible=false;const x=ox,z=415;P.visible=true;P.position.set(x-3,0,z+4);A.position.set(x-1,0,z+4);A.rotation.y=PI;cat.position.set(x+1,0,z+4);pump.position.set(x+3.5,0,z+4);[A,cat,pump].forEach(o=>o.rotation.y=PI);P.rotation.y=PI;
+say([['Astrom','Lagarto, Astrom, Cat e Pump. A equipe completa pela primeira vez.'],['Cat','Valeu por vir. Eu sabia que você ia pular aquele abismo.'],['Pump','E eu sei quebrar qualquer porta. Viktor que se prepare.'],['Lagarto','Porto Sul. Antes do amanhecer. Vamos acabar com isso.']],()=>{try{localStorage.setItem('lv_c4','fim')}catch(e){}en4.style.display='flex';lvMoney.add(250);en4.innerHTML='<h1 style="font-size:clamp(28px,6vw,56px);color:#b97bff;text-shadow:0 0 20px #7a1fff;font-family:Impact,sans-serif">FIM DO CAPÍTULO 4</h1><p style="color:#ccc;max-width:520px">Sobreviventes de Lagarto City concluído. Progresso salvo.<br>Capítulo 5 — Em breve: Porto Sul.</p><button id="m4">VOLTAR AO MENU</button>';$('m4').onclick=()=>location.reload()})}
+// ---------- ações
+function buildActs(){const a=[];const pp=P.position;
+if(drv){if(Math.abs(drv.v)<1.5)a.push({x:drv.g.position.x,z:drv.g.position.z,r:99,t:'[E] Sair do carro',f:()=>{const g=drv.g.position;P.position.set(g.x+2.6,0,g.z);drv.v=0;drv=null;P.visible=true}});return a}
+if(ms===1){if(st===0)a.push({x:ox+8,z:-12,r:3.5,t:'[E] Pegar equipamentos',f:()=>{st=1;toast('Equipamentos coletados: lanterna UV, corda, rádio');tone('triangle',500,900,.3,.25);obj('Entre no carro (E)')}});else a.push({x:ox,z:10,r:5,t:'[E] Entrar no carro',f:()=>{$('fade').style.opacity=1;setTimeout(()=>{setup(2);$('fade').style.opacity=0},700)}})}
+if(ms===2&&!drv)a.push({x:car4.g.position.x,z:car4.g.position.z,r:6,t:'[E] Entrar no carro',f:()=>{drv=car4;P.visible=false}});
+if(ms===3){if(st===0)a.push({x:ox+14,z:62,r:3.6,t:'[E] Desligar o gerador',f:()=>{st=1;mood(1);lan.intensity=.4;tone('sawtooth',200,40,.8,.3);obj('Derrube os 3 guardas furtivamente (E) — não corra perto deles');say([['Lagarto','Gerador desligado. Os guardas vão tentar abrir a porta de aço.']])}});
+E.forEach(e=>{if(e.hp>0&&!e.aw)a.push({x:e.g.position.x,z:e.g.position.z,r:2.6,t:'[E] Nocautear (silencioso)',f:()=>kill(e)})});if(st===1&&!E.length)a.push({x:ox,z:3,r:5,t:'[E] Passar pela porta de aço',f:()=>setup(4)})}
+if(ms===4){if(st===0)a.push({x:ox,z:42,r:4.5,t:'Segure [E]: hackear painel',f:()=>{},hold:1});if(st===2)a.push({x:ox+22,z:20,r:5,t:'[E] Ir para as escadas do shopping',f:()=>setup(5)})}
+if(ms===5){const c=ox+fl*60;if(ft>0&&!E.length)a.push({x:c+14,z:-17,r:3.5,t:fl===2?(pa?'[E] Subir ao terraço':'[E] Pegar rádio no 3º andar'):'[E] Subir ao próximo andar',f:()=>{if(fl===2){if(!pa){pa=1;tone('square',900,400,.1,.2);say([['📡 Viktor','(interceptado) O Diretor Viktor zarpa do Porto Sul em 30 minutos. Prisioneiros a bordo.'],['Lagarto','30 minutos... temos que subir!']],()=>obj('Suba ao terraço (E)'));return}pa=0;setup(6)}else{fl++;ft=0;P.position.set(ox+fl*60,0,16);pump.position.set(ox+fl*60+4,0,17);spawnF();obj('Proteja o Pump: andar '+(fl+1)+'/3')}}})}
+if(ms===6&&st>=3)a.push({x:cat.position.x,z:cat.position.z,r:4,t:'[E] Falar com a Cat',f:()=>say([['Cat','Esse poder... depois você me explica! Vamos descer!']],()=>setup(7))});
+if(ms===7&&!drv)a.push({x:car4.g.position.x,z:car4.g.position.z,r:7,t:'[E] Entrar no carro',f:()=>{drv=car4;P.visible=false;pump.visible=cat.visible=false;A.position.set(car4.g.position.x+.6,.6,car4.g.position.z);toast('Todos a bordo! Rompa os bloqueios!');obj('Dirija até a Oficina Base (ponto laranja), rompendo bloqueios');tone('sawtooth',50,130,.6,.12)}});
+return a}
+function kill(e){lvMoney.add(e.t==='m'?25:8);e.hp=0;e.g.parent&&e.g.parent.remove(e.g);E=E.filter(x=>x!==e);tone('square',160,50,.15,.25);nz(.15,900,.2)}
+function dmg(n){if(hit>0)return;hit=.5;hp-=(drv&&up4.a)?n*.5:n;tone('sawtooth',160,60,.15,.25);if(hp<=0){hp=100;const lp=Math.floor(lvMoney.cash*.1);lvMoney.cash-=lp;P.position.set(chk[0],0,chk[1]);vy=0;E.forEach(e=>{if(e.t==='m'&&ms===3)e.aw=0});toast('Você caiu... -'+lp+' 🪙 (o cofre está seguro)')}}
+// ---------- entrada
+addEventListener('keydown',e=>{if(!on4)return;keys[e.code]=1;if(e.repeat||fin4)return;if(AC&&AC.state==='suspended')AC.resume();if(talking())return;const k=e.code;
+if(k==='KeyE'&&cur&&!cur.hold)cur.f();else if(k==='KeyF'){uv4=!uv4;tone('square',uv4?300:900,uv4?900:300,.08,.15)}else if(k==='KeyQ')doQ();else if(k==='KeyJ')melee();else if(k==='KeyH'&&inv4.med>0&&hp<100){inv4.med--;hp=Math.min(100,hp+45);tone('triangle',500,900,.3,.25)}else if(k==='KeyG'&&inv4.gr>0){inv4.gr--;tone('square',2000,200,.3,.3);nz(.4,3000,.4);E.forEach(e=>{if(H(e.g.position.x-P.position.x,e.g.position.z-P.position.z)<14)e.stn=5})}else if(k==='KeyR'&&inv4.bat&&!drv){let b=null,bd=3.6;E.forEach(e=>{const d=H(e.g.position.x-P.position.x,e.g.position.z-P.position.z);if(d<bd){bd=d;b=e}});tone('square',1500,300,.15,.3);if(b){b.stn=6;b.aw=1;b.hp--;if(b.hp<=0)kill(b)}}else if(k==='Space'&&!drv&&!dash&&P.position.y<=.01)vy=9});
+addEventListener('keyup',e=>{keys[e.code]=0});
+addEventListener('mousemove',e=>{if(on4&&document.pointerLockElement)yw-=e.movementX*.003});
+addEventListener('mousedown',e=>{if(on4){if(!document.pointerLockElement&&R.domElement.requestPointerLock)R.domElement.requestPointerLock();else melee()}});
+function melee(){if(drv||dash||talking())return;tone('square',400,120,.08,.2);const f=[Math.sin(P.rotation.y),Math.cos(P.rotation.y)];E.forEach(e=>{const dx=e.g.position.x-P.position.x,dz=e.g.position.z-P.position.z,d=H(dx,dz);if(d<3.6&&(dx*f[0]+dz*f[1])>-.5*d){e.hp-=inv4.bat?2:1;e.stn=.7;e.aw=1;allAlert();e.g.position.x+=dx/d*1.2;e.g.position.z+=dz/d*1.2;if(e.hp<=0)kill(e)}})}
+function allAlert(){E.forEach(e=>e.aw=1)}
+function doQ(){if(!qu||qE<100||dash||drv)return;dash=.55;qE=0;dv=[Math.sin(P.rotation.y),Math.cos(P.rotation.y)];if(ms===6&&st<3){const k=[Math.sin(yw),Math.cos(yw)];dv=k;P.rotation.y=yw}P.visible=false;orb.visible=true;tone('sawtooth',90,520,.6,.25);nz(.3,3500,.3)}
+// ---------- atualização
+function sparks(){const a=spk.geometry.attributes.position.array;for(let i=0;i<a.length;i++)a[i]=(rn()-.5)*(i%3===1?2.4:3);spk.geometry.attributes.position.needsUpdate=true}
+function upd(dt){t4+=dt;hit=Math.max(0,hit-dt);const p=P.position,tk=talking();
+if(qu){qb.style.display='block';if(!dash&&qE<100)qE=Math.min(100,qE+dt*100/(up4.q?3.5:6));qb.firstChild.style.width=qE+'%'}
+const k=keys;ih.style.display='block';ih.innerHTML='🍖 Kits <b>'+inv4.med+'</b> (H)'+(inv4.gr?'<br>💡 Granadas <b>'+inv4.gr+'</b> (G)':'')+(inv4.bat?'<br>⚡ Bastão (R)':'')+((up4.t||up4.a||up4.n)?'<br>🚗 '+(up4.t?'Turbo ':'')+(up4.a?'Blindagem ':'')+(up4.n?'Nitro':''):'');
+if(drv)driveU(dt,tk);else{let mx=0,mz=0;if(!tk&&!fin4){if(k.KeyW)mz=1;if(k.KeyS)mz=-1;if(k.KeyD)mx=-1;if(k.KeyA)mx=1;if(k.ArrowLeft)yw+=dt*2;if(k.ArrowRight)yw-=dt*2}
+if(dash>0){dash-=dt;p.x+=dv[0]*58*dt;p.z+=dv[1]*58*dt;orb.position.set(p.x,1.2+Math.sin(t4*30)*.3,p.z);sparks();if(rn()<.6)tone('square',120+rn()*200,60+rn()*100,.05,.1);orb.scale.setScalar(1+Math.sin(t4*40)*.1);
+E.forEach(e=>{if(H(e.g.position.x-p.x,e.g.position.z-p.z)<3.2&&!e.dh){e.dh=1;e.hp-=2;e.stn=3.5;e.aw=1;e.g.rotation.z=1.4;if(e.hp<=0)kill(e)}});if(dash<=0){orb.visible=false;P.visible=true;E.forEach(e=>e.dh=0);if(ms===6&&st===1){st=2}}}
+else{const m=H(mx,mz);if(m){const sp_=(k.ShiftLeft||k.ShiftRight)?9:5.5,s=Math.sin(yw),c=Math.cos(yw);p.x+=(s*mz+c*mx)/m*sp_*dt;p.z+=(c*mz-s*mx)/m*sp_*dt;P.rotation.y=Math.atan2(s*mz+c*mx,c*mz-s*mx);if(sp_>6)allAlertNear()}
+vy-=26*dt;p.y+=vy*dt;
+const free=ms===6;let inB=false;for(const b of bnd)if(p.x>=b[0]&&p.x<=b[1]&&p.z>=b[2]&&p.z<=b[3])inB=true;
+if(free){if(!inB&&p.y<=0){falling=1}if(inB&&p.y<=0){p.y=0;vy=0;falling=0}if(p.y<-28){dmg(15);hit=0;P.position.set(chk[0],0,chk[1]);vy=0;falling=0;toast('Você caiu! Use o Impulso Púrpura (Q) para cruzar')}}
+else{if(p.y<=0){p.y=0;vy=0}if(!inB){let bd=1e9,bp=null;for(const b of bnd){const cx=cl(p.x,b[0],b[1]),cz=cl(p.z,b[2],b[3]),d=H(cx-p.x,cz-p.z);if(d<bd){bd=d;bp=[cx,cz]}}if(bp){p.x=bp[0];p.z=bp[1]}}}}
+}
+// câmera
+if(dash>0||drv){}
+const cp=drv?drv.g.position:p,cd=drv?9:6.5;cam.position.set(cp.x-Math.sin(drv?drv.rot:yw)*cd,cp.y+(drv?4:3.3),cp.z-Math.cos(drv?drv.rot:yw)*cd);cam.lookAt(cp.x,cp.y+1.4,cp.z);lan.position.set(cp.x,cp.y+3,cp.z);lan.color.set(uv4?0x9a4dff:0xffffff);lan.intensity=uv4?1.7:(ms===3||ms===4?(st>=1&&ms===3?.35:.8):.45);fps.forEach(f=>f.visible=!!uv4);
+// inimigos
+E.forEach(e=>{const g=e.g,dx=p.x-g.position.x,dz=p.z-g.position.z,d=H(dx,dz);if(e.stn>0){e.stn-=dt;if(e.stn<=0&&e.hp>0)g.rotation.z=0;return}
+if(!e.aw&&e.t==='m'&&d<(k.ShiftLeft?9:3.2))allAlert();if(!e.aw)return;if(ms===3&&st===0)return;const sp_=e.t==='m'?4.4:3.4;if(d>1.5&&d<70){g.position.x+=dx/d*sp_*dt;g.position.z+=dz/d*sp_*dt}g.rotation.y=Math.atan2(dx,dz);e.cd-=dt;if(d<2&&e.cd<=0&&!dash){e.cd=1;dmg(e.t==='m'?10:6)}});
+// pump/cat seguidores
+if(pump.visible&&pf){let tx=p.x-2.5,tz=p.z-1;if(ms===5&&!E.length&&ft===0){tx=ox+fl*60;tz=-9;if(H(pump.position.x-tx,pump.position.z-tz)<1.2){ft+=dt;if(ft>2.2){ft=3;const c=ox+fl*60;wg.children.forEach(o=>{if(o.position.x===c&&o.position.z===-12)wg.remove(o)});toast('Pump arrombou a porta!');obj('Suba a escada (E)');tone('square',90,30,.5,.4);nz(.5,300,.5)}}}
+if(ms!==5||ft===0||ft===3||E.length){const px=pump.position.x,pz=pump.position.z,d=H(tx-px,tz-pz);if(d>1&&!(ms===5&&ft>0&&ft<3)){pump.position.x+=(tx-px)/d*5*dt;pump.position.z+=(tz-pz)/d*5*dt;pump.rotation.y=Math.atan2(tx-px,tz-pz)}}
+pa4=(pa4||0)-dt;if(pa4<=0){let b=null,bd=4;E.forEach(e=>{const d=H(e.g.position.x-pump.position.x,e.g.position.z-pump.position.z);if(d<bd){bd=d;b=e}});if(b){pa4=1.2;b.hp-=2;b.stn=.5;tone('square',300,90,.1,.2);if(b.hp<=0)kill(b)}}}
+// lógica de missão
+tickM(dt);
+// prompt
+cur=null;let bd=1e9;acts=buildActs();const pp=drv?drv.g.position:p;acts.forEach(a=>{const d=H(pp.x-a.x,pp.z-a.z);if(d<a.r&&d<bd){bd=d;cur=a}});
+const pe=$('prm');if(cur&&!tk){pe.style.display='block';pe.textContent=cur.t;if(cur.hold&&k.KeyE){hold+=dt;pe.textContent='Hackeando... '+Math.round(hold/3*100)+'%';if(hold>=3){hold=0;st=1;pump.visible=true;pf=1;toast('Painel hackeado! Pump livre!');tone('triangle',500,1200,.4,.25);say([['Pump','Finalmente! Vou quebrar a cara de quem me trancou aqui!']],()=>{obj('Sobreviva à onda de reforços!');allAlert();for(let i=0;i<5;i++)mkEn('m',ox+(i-2)*8,2+i,1)})}}else hold=0}else{pe.style.display='none';hold=0}
+$('hpb').style.width=cl(hp,0,100)+'%'}
+let falling=0,pa4=0;
+function allAlertNear(){E.forEach(e=>{if(!e.aw&&e.t==='m'&&H(e.g.position.x-P.position.x,e.g.position.z-P.position.z)<6)allAlert()})}
+function driveU(dt,tk){const c=drv,k=keys;let th=0,sr=0;if(!tk&&!fin4){if(k.KeyW)th=1;if(k.KeyS)th=-1;if(k.KeyA)sr=1;if(k.KeyD)sr=-1}const nit=(k.ShiftLeft||k.ShiftRight)&&th>0,mx=nit?(up4.n?52:42):30;c.v+=th*(nit?34:20)*(up4.t?1.3:1)*dt;if(!th)c.v*=1-Math.min(1,dt*.8);if(k.Space)c.v*=1-Math.min(1,dt*3);c.v=cl(c.v,-8,mx);c.rot+=sr*dt*1.8*cl(c.v/12,-1,1);const g=c.g.position;g.x+=Math.sin(c.rot)*c.v*dt;g.z+=Math.cos(c.rot)*c.v*dt;const LX=ms===2?57:12;g.x=cl(g.x,ox-LX,ox+LX);g.z=cl(g.z,-28,430);c.g.rotation.y=c.rot;P.position.set(g.x,0,g.z);if(AC&&Math.random()<.02)tone('sawtooth',60+Math.abs(c.v)*3,70+Math.abs(c.v)*3,.1,.05)}
+function tickM(dt){const p=drv?drv.g.position:P.position;collect(p);
+if(ms===2){if(st===0&&drv&&p.z>150){st=1;cars.forEach((c,i)=>{c.g.visible=true;c.g.position.set(p.x+(i?5:-5),0,p.z-70-i*14)});toast('Viaturas da Diretoria na sua cola!');tone('square',700,900,.5,.1);obj('Despiste as viaturas e estacione no beco atrás do Shopping (fim da rua)')}
+if(drv)obs.forEach(o=>{if(o.visible&&H(o.position.x-p.x,o.position.z-p.z)<2.6){o.visible=false;drv.v*=-.2;dmg(8);toast('Batida!');nz(.3,500,.5)}});
+let near=1e9;if(st===1){cars.forEach(c=>{const g=c.g.position,dx=p.x-g.x,dz=p.z-g.z,d=H(dx,dz);near=Math.min(near,d);const s=Math.min(29,(drv?Math.abs(drv.v):6)*.95+6);if(d>3){g.x+=dx/d*s*dt*.35;g.z+=dz/d*s*dt;c.g.rotation.y=Math.atan2(dx,dz)}if(d<3.5){if(drv)drv.v*=.5;dmg(6)}});if(AC&&Math.random()<.03)tone('square',700,900,.4,.06)}
+if(drv&&st===1&&H(p.x-ox,p.z-420)<14){if(Math.abs(drv.v)<2){if(near>30){setup(3)}else toast('Despiste as viaturas antes de estacionar!')}else{$('prm').style.display='block';$('prm').textContent='Pare o carro (Espaço) no beco'}}}
+if(ms===3&&st===1&&!E.length&&!st3){st3=1;toast('Guardas neutralizados! A porta de aço está livre.')}
+if(ms===4&&st===1&&!E.length){st=2;obj('Reforços derrotados! Siga para as escadas do shopping (E)')}
+if(ms===5&&!pa&&fl===0&&ft===0&&!E.length&&cf===0){cf=1}
+if(ms===6){if(st===0&&P.position.x>ox-12){st=1;dr=mkDrone(ox+8,10,0);tone('sawtooth',200,80,.8,.3);nz(.8,800,.4);setTimeout(()=>{wg.children.slice().forEach(o=>{if(o.userData.br)wg.remove(o)});nz(1,200,.8);tone('square',100,20,1,.4);qu=1;qE=100;say([['DRONE','ALVO LOCALIZADO. DESTRUINDO PASSARELA.'],['Cat','LAGARTO! A ponte caiu!'],['Lagarto','Que energia é essa...? Meu corpo está vibrando!'],['Astrom','(rádio) Sinal PURPURA no máximo! Aperte Q, Lagarto!']],()=>{obj('Aperte Q para virar esfera roxa e cruzar o abismo');for(let i=0;i<3;i++)mkEn('m',ox+22+i*5,-4+i*4,1)})},900)}
+if(st===2&&P.position.x>ox+13){st=2.5;toast('Atravessou!');obj('Derrote os guardas enquanto a Cat derruba o drone')}
+if(st>=2&&dr){dr.position.y=10+Math.sin(t4*3);dr.position.x=ox+26+Math.sin(t4)*6;dr.rotation.y+=dt*4}
+if(st===2.5&&!E.length&&dr){st=3;tone('square',400,30,.9,.5);nz(1.2,500,.8);S.remove(dr);wg.remove(dr);dr=null;toast('Cat derrubou o drone!');obj('Fale com a Cat (E)');chk=[ox+20,0]}}
+if(ms===7&&drv){obs.forEach(o=>{if(o.visible&&H(o.position.x-p.x,o.position.z-p.z)<7){if(Math.abs(drv.v)>12){o.visible=false;drv.v*=.65;nz(.4,600,.5);tone('square',140,40,.3,.3);toast('Bloqueio rompido!')}else{drv.v=-3;dmg(5)}}});if(AC&&Math.random()<.03)tone('square',700,900,.4,.06);if(H(p.x-ox,p.z-415)<8&&!fin4)endScene()}}
+let st3=0;
+// ---------- laço
+const L4=loop;loop=function(){if(!on4)return L4();requestAnimationFrame(loop);upd(Math.min(.05,clk.getDelta()));R.render(S,cam)};
+// ---------- início
+function go4(){try{clearInterval(cd)}catch(e){}try{window.lvC3off&&window.lvC3off()}catch(e){}on4=1;window.lvC4on=1;['inv3','rd3','map3','fl3','end3','t3'].forEach(i=>{const e=$(i);if(e){e.style.display='none';e.style.opacity=0}});sm={f:0,w:0,p:0,d:{}};inv4={med:0,gr:0,bat:0};up4={t:0,a:0,n:0,q:0};try{const o=JSON.parse(localStorage.getItem('lv_c3inv'));if(o){inv4={med:o.inv.med||0,gr:o.inv.gr||0,bat:o.inv.bat||0};up4={t:o.up.t||0,a:o.up.a||0,n:o.up.n||0,q:0}}}catch(e){}
+ready=false;cut=0;free=false;bed=0;incar=null;window.lvCine=false;fin4=0;st3=0;qu=0;qE=100;qb.style.display='none';en4.style.display='none';$('start').style.display='none';$('end').style.display='none';const ub=document.querySelector('button[data-k=menu]');if(ub){let u=ub;while(u.parentNode&&u.parentNode!==document.body)u=u.parentNode;u.style.display='none'}
+if(!AC)aud();if(!car4){car4=mkCar(0x1f7a4a,X0,0,0,1);car4.rot=0;car4.v=0}S.traverse(o=>{if((o.isPointLight||o.isSpotLight)&&!o.userData.c4)o.visible=false});if(typeof alg!=='undefined'&&alg)alg.gain.value=0;
+Mo.visible=false;P.scale.set(1,1,1);P.rotation.set(0,0,0);hp=100;fp=false;$('hp').style.display='block';$('cmp').style.display='none';$('mm').style.visibility='hidden';$('dlg').style.display='none';
+$('ctl').innerHTML='<b>WASD</b> andar/dirigir · <b>Shift</b> correr/nitro · <b>Espaço</b> pular/freio · <b>Mouse/J</b> atacar<br><b>E</b> interagir · <b>F</b> lanterna UV · <b>Q</b> Impulso Púrpura · setas: câmera';$('ctl').style.display='block';
+$('fade').style.opacity=1;setTimeout(()=>$('fade').style.opacity=0,300);try{localStorage.setItem('lv_c4','1')}catch(e){}setup(1)}
+// menu e transição do Capítulo 3
+const c4=document.querySelectorAll('#cap .card')[3];if(c4){c4.className='card';c4.innerHTML='<i>CAPÍTULO 4</i><h3>SOBREVIVENTES DE LAGARTO CITY</h3><small>Disponível</small>';c4.onclick=go4}
+window.lvGo4=go4;window.lvC4Shop=()=>[['med','🍖 Kit médico',20,()=>0],['gr','💡 Granada de luz',35,()=>0],['bat','⚡ Bastão elétrico',80,()=>inv4.bat],['t','🔧 Turbo',120,()=>up4.t],['a','🛡 Blindagem',120,()=>up4.a],['n','⚡ Nitro',120,()=>up4.n],['q','🟣 Impulso Púrpura+ (recarga rápida)',150,()=>up4.q]];
+window.lvC4Buy=k=>{const it=window.lvC4Shop().find(i=>i[0]===k);if(!it||it[3]())return false;if(lvMoney.cash<it[2]){toast('Dinheiro em mãos insuficiente! Saque do banco no celular.');return false}lvMoney.cash-=it[2];if(k==='med')inv4.med++;else if(k==='gr')inv4.gr++;else if(k==='bat')inv4.bat=1;else up4[k]=1;tone('triangle',500,1200,.3,.25);try{localStorage.setItem('lv_c4inv',JSON.stringify({inv4,up4}))}catch(e){}return true};
+const NM=['Sinal de Socorro','Furar o Perímetro','Infiltração na Garagem','Libertar o Pump','Subida pelos Andares','O Salto no Terraço','Fuga para a Base'];window.lvC4Info=()=>({main:'Missão '+ms+'/7 — '+NM[ms-1]+'. '+$('ot').textContent,side:['🍖 Comida: '+Math.min(sm.f,3)+'/3'+(sm.d.f?' ✅':''),'🔫 Armas: '+Math.min(sm.w,2)+'/2'+(sm.d.w?' ✅':''),'🔧 Peças do carro: '+Math.min(sm.p,3)+'/3'+(sm.d.p?' ✅':''),'(Itens e comida ficam espalhados pelo bairro, na Missão 2)']});
+try{if(sessionStorage.getItem('lv_c4go')){sessionStorage.removeItem('lv_c4go');setTimeout(go4,500)}}catch(e){}
+})();
+
+;(()=>{ // celular: aba Missões (Capítulos 3 e 4)
+const $=i=>document.getElementById(i),css=document.createElement('style');css.textContent='#cbt4{position:fixed;right:12px;bottom:130px;z-index:4;margin:0;padding:8px 12px;font-size:22px}#cel4{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:12px;z-index:6;width:min(270px,82vw);height:min(440px,80vh);box-sizing:border-box;background:#14101f;border:8px solid #050407;border-radius:30px;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto;font-size:14px;color:#fff}#cel4[hidden],#cbt4[hidden]{display:none}#cel4 button{margin:0;font-size:15px;padding:11px;width:100%;flex:none}#cel4 p{margin:0;background:#2a2140;padding:9px 11px;border-radius:12px;line-height:1.4}';document.head.appendChild(css);
+const el=(t,id)=>{const e=document.createElement(t);e.id=id;document.body.appendChild(e);return e},bt=el('button','cbt4'),cel=el('div','cel4');bt.textContent='📱';cel.hidden=bt.hidden=true;
+const add=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;cel.appendChild(e);return e};
+function tela(n){cel.innerHTML='';add('b',new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · LagartoFone');
+if(!n){add('p','💵 Em mãos: '+lvMoney.cash+' 🪙 · 🏦 Cofre: '+lvMoney.bank+' 🪙');add('button','🏦 Banco',()=>tela('b'));add('button','🛒 Loja',()=>tela('l'));add('button','📋 Missões',()=>tela('s'));add('button','🎯 Objetivo',()=>tela('o'));add('button','💬 Mensagens',()=>tela('m'));add('button','Guardar',abrir);return}
+if(n==='b'){add('p','💵 Em mãos: '+lvMoney.cash+' 🪙 (perde 10% se você cair)');add('p','🏦 Cofre: '+lvMoney.bank+' 🪙 (seguro, rende 5% a cada missão principal)');add('button','Guardar 50% no cofre',()=>{lvMoney.deposit(lvMoney.cash/2);tela('b')});add('button','Guardar tudo',()=>{lvMoney.deposit(lvMoney.cash);tela('b')});add('button','Sacar tudo',()=>{lvMoney.withdraw(lvMoney.bank);tela('b')})}
+if(n==='l'){add('p','💵 Em mãos: '+lvMoney.cash+' 🪙');if(!window.lvC4on)add('p','A loja abre no Capítulo 4. Guarde suas moedas no cofre!');else window.lvC4Shop().forEach(i=>{const own=i[3]();add('button',own?i[1]+' ✔':i[1]+' — '+i[2]+' 🪙',()=>{if(!own)window.lvC4Buy(i[0]);tela('l')})})}
+if(n==='o')add('p',$('ot').textContent||'Sem objetivo agora.');
+if(n==='m')add('p','Astrom: '+(window.lvC3done&&!window.lvC4on?'Ótimo trabalho! Quando estiver pronto, abra Missões e comece o Capítulo 4.':'Pegue comida e itens pelo caminho. Vão fazer falta.'));
+if(n==='s'){if(window.lvC4on){const i=window.lvC4Info();add('p','⭐ Principal: '+i.main);i.side.forEach(t=>add('p',t))}else{add('p','⭐ Capítulo 3: '+(window.lvC3done?'concluído ✅':'em andamento'));add('p','🍖 Secundária: pegue comida e itens espalhados pela cidade (pontos coloridos). Cada item rende moedas.');if(window.lvC3done){add('p','📌 Capítulo 4 — Sobreviventes de Lagarto City: resgatar Cat e Pump no Shopping Central.');add('button','▶ COMEÇAR CAPÍTULO 4',()=>{cel.hidden=true;window.lvGo4()})}else add('p','🔒 Capítulo 4: termine o Capítulo 3 para liberar.')}}
+add('button','Voltar',()=>tela())}
+function abrir(){if(bt.hidden)return;cel.hidden=!cel.hidden;if(!cel.hidden){tela();if(document.exitPointerLock)document.exitPointerLock()}}
+bt.onclick=()=>{bt.blur();abrir()};addEventListener('keydown',e=>{if(e.code==='KeyC'&&!e.repeat&&(window.lvC3on||window.lvC4on))abrir()});
+const mh=el('div','mny');mh.style.cssText='position:fixed;right:14px;bottom:190px;z-index:3;pointer-events:none;background:#000a;border:1px solid #ffd23f;border-radius:8px;padding:5px 10px;font-size:13px;line-height:1.4;color:#fff;display:none';
+setInterval(()=>{mh.style.display=bt.hidden?'none':'block';mh.innerHTML='💵 <b>'+lvMoney.cash+'</b> 🪙 · 🏦 '+lvMoney.bank},300);
+setInterval(()=>{const ok=(window.lvC3on||window.lvC4on)&&$('start').style.display==='none'&&$('end4').style.display!=='flex';bt.hidden=!ok;if(!ok)cel.hidden=true},300);
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
